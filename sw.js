@@ -1,4 +1,4 @@
-const CACHE_NAME = 'burbujas-musicales-v1';
+const CACHE_NAME = 'musical-bubbles-v2';
 const ASSETS = [
   './',
   './index.html',

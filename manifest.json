@@ -1,14 +1,14 @@
 {
-  "name": "Burbujas Musicales",
-  "short_name": "Burbujas 🎹",
-  "description": "Juego educativo de piano con burbujas musicales para niños, táctil y con soporte MIDI.",
+  "name": "Musical Bubbles",
+  "short_name": "Bubbles 🎹",
+  "description": "Interactive piano bubble game for kids ages 2 to 10 with touch and real USB/Bluetooth MIDI keyboard support.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#87CEEB",
   "theme_color": "#3d9df3",
-  "lang": "es",
+  "lang": "en-US",
   "icons": [
     {
       "src": "./icon.svg",

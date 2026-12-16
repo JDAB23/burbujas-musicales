@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en-US">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
@@ -8,199 +8,327 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>🎹 Burbujas Musicales</title>
+<title>🎹 Musical Bubbles</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
   html,body { width:100%; height:100%; overflow:hidden; font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',system-ui,sans-serif; touch-action:manipulation; }
   #game { position:relative; width:100vw; height:100dvh; overflow:hidden; transition:background 0.8s ease; touch-action:none; }
 
-  /* ===== MUNDOS (fondos) ===== */
-  .world-jardin  { background:linear-gradient(180deg,#87CEEB 0%,#b8f0c0 60%,#7ed957 100%); }
-  .world-mar     { background:linear-gradient(180deg,#4fc3f7 0%,#0288d1 60%,#01579b 100%); }
-  .world-espacio { background:linear-gradient(180deg,#0b0033 0%,#311b92 60%,#1a0050 100%); }
-  .world-dulce   { background:linear-gradient(180deg,#ffc1e3 0%,#ffe0f7 50%,#fff3b0 100%); }
+  /* ===== 8 WORLDS ===== */
+  .world-garden  { background:linear-gradient(180deg,#7ec8f8 0%,#b8f0c0 62%,#6bd14c 100%); }
+  .world-ocean   { background:linear-gradient(180deg,#4fc3f7 0%,#0288d1 58%,#014377 100%); }
+  .world-space   { background:linear-gradient(180deg,#080028 0%,#2b147c 58%,#120040 100%); }
+  .world-candy   { background:linear-gradient(180deg,#ffb3dc 0%,#ffe0f7 52%,#fff0a8 100%); }
+  .world-dino    { background:linear-gradient(180deg,#74c69d 0%,#40916c 55%,#1b4332 100%); }
+  .world-castle  { background:linear-gradient(180deg,#2d1b69 0%,#5e35b1 52%,#ec407a 100%); }
+  .world-volcano { background:linear-gradient(180deg,#2b0f18 0%,#b71c1c 56%,#ff6f00 100%); }
+  .world-arctic  { background:linear-gradient(180deg,#0f2027 0%,#2c7da0 52%,#a9def9 100%); }
 
-  .deco { position:absolute; font-size:48px; opacity:.82; pointer-events:none; animation:floaty 6s ease-in-out infinite; z-index:1; }
-  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-18px)} }
+  .deco { position:absolute; font-size:44px; opacity:.8; pointer-events:none; animation:floaty 6s ease-in-out infinite; z-index:1; }
+  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
 
-  /* ===== PANTALLAS ===== */
-  .screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; padding:20px; z-index:25; overflow-y:auto; }
+  /* ===== SUBTLE MUSICAL STAFF GUIDE LINES ===== */
+  #staffLines { position:absolute; left:0; right:0; top:68px; bottom:116px; pointer-events:none; z-index:2;
+                display:flex; flex-direction:column; justify-content:space-evenly; padding:6% 0; }
+  .staff-line { width:100%; height:2px; background:rgba(255,255,255,.22); }
+
+  /* ===== SCREENS ===== */
+  .screen { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:18px; z-index:25; overflow-y:auto; }
   .hidden { display:none !important; }
-  h1 { font-size:min(9vw,54px); color:#fff; text-shadow:3px 3px 0 rgba(0,0,0,.25); text-align:center; line-height:1.15; }
-  h2 { font-size:min(6vw,34px); color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.22); text-align:center; }
-  .btn { border:none; border-radius:24px; padding:15px 26px; font-size:min(5.2vw,25px); font-family:inherit; font-weight:700;
-         cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,.22); transition:transform .12s, box-shadow .12s; color:#fff; min-width:190px; }
-  .btn small { font-size:0.65em; font-weight:600; opacity:.95; }
-  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.22); }
+  h1 { font-size:min(8.5vw,52px); color:#fff; text-shadow:3px 3px 0 rgba(0,0,0,.28); text-align:center; line-height:1.12; }
+  h2 { font-size:min(5.8vw,32px); color:#fff; text-shadow:2px 2px 0 rgba(0,0,0,.25); text-align:center; }
+  .subtitle { font-size:min(4vw,19px); color:rgba(255,255,255,.95); text-shadow:1px 1px 2px rgba(0,0,0,.25); text-align:center; font-weight:700; }
+
+  .btn { border:none; border-radius:22px; padding:14px 22px; font-size:min(4.6vw,22px); font-family:inherit; font-weight:800;
+         cursor:pointer; box-shadow:0 6px 0 rgba(0,0,0,.24); transition:transform .12s, box-shadow .12s; color:#fff; min-width:155px; line-height:1.2; }
+  .btn small { display:block; font-size:0.65em; font-weight:700; opacity:.95; margin-top:2px; }
+  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.24); }
+  .btn-lg { padding:16px 34px; font-size:min(5.6vw,27px); min-width:220px; }
   .btn-pink{background:#ff5c8a} .btn-green{background:#43c465} .btn-blue{background:#3d9df3}
-  .btn-orange{background:#ff9838} .btn-purple{background:#9b59d0} .btn-gray{background:#7d8799}
-  .row { display:flex; gap:14px; flex-wrap:wrap; justify-content:center; max-width:900px; }
-  .card { background:rgba(255,255,255,.92); border-radius:22px; padding:12px 20px; font-size:min(4.2vw,20px); color:#2c3e50; font-weight:700; box-shadow:0 4px 12px rgba(0,0,0,.12); text-align:center; }
-  .selected { outline:5px solid #ffd700; transform:scale(1.05); box-shadow:0 0 20px rgba(255,215,0,.55), 0 6px 0 rgba(0,0,0,.22); }
+  .btn-orange{background:#ff9838} .btn-purple{background:#9b59d0} .btn-gray{background:#707a8c}
+  .btn-teal{background:#16a085} .btn-red{background:#e53935} .btn-indigo{background:#5c6bc0} .btn-cyan{background:#00acc1}
+
+  .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; max-width:960px; }
+  .grid-levels { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; width:min(92vw, 760px); }
+  .grid-worlds { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:12px; width:min(92vw, 760px); }
+  .grid-levels .btn, .grid-worlds .btn { min-width:0; width:100%; padding:13px 12px; }
+
+  .card { background:rgba(255,255,255,.94); border-radius:20px; padding:11px 18px; font-size:min(3.9vw,18px); color:#22303c; font-weight:800;
+          box-shadow:0 4px 12px rgba(0,0,0,.15); text-align:center; display:flex; align-items:center; gap:10px; flex-wrap:wrap; justify-content:center; }
+  .card-btn { border:none; border-radius:12px; padding:6px 12px; background:#3d9df3; color:#fff; font-family:inherit; font-weight:800; font-size:0.85em; cursor:pointer; }
+  .card-btn:active { transform:scale(0.96); }
+  .selected { outline:5px solid #ffd700; transform:scale(1.04); box-shadow:0 0 20px rgba(255,215,0,.55), 0 6px 0 rgba(0,0,0,.24); }
+
+  /* ===== MIDI HELP MODAL ===== */
+  #midiHelpModal { position:absolute; inset:0; background:rgba(0,0,0,.6); display:flex; align-items:center; justify-content:center; padding:20px; z-index:40; }
+  .modal-box { background:#fff; border-radius:24px; padding:22px; max-width:460px; width:100%; color:#22303c; box-shadow:0 12px 32px rgba(0,0,0,.35); display:flex; flex-direction:column; gap:12px; }
+  .modal-box h3 { font-size:22px; color:#2b147c; }
+  .modal-box ul { padding-left:20px; font-size:15px; line-height:1.45; }
+  .modal-box li { margin-bottom:6px; }
 
   /* ===== HUD ===== */
-  #hud { position:absolute; top:max(10px, env(safe-area-inset-top)); left:0; right:0; display:flex; justify-content:space-between; align-items:center; gap:10px; padding:0 16px; z-index:20; pointer-events:none; }
-  .hud-box { background:rgba(255,255,255,.93); border-radius:20px; padding:8px 16px; font-size:min(4.8vw,24px); font-weight:800; color:#333; pointer-events:auto; box-shadow:0 4px 10px rgba(0,0,0,.15); display:flex; align-items:center; gap:6px; }
+  #hud { position:absolute; top:max(10px, env(safe-area-inset-top)); left:0; right:0; display:flex; justify-content:space-between; align-items:center; gap:8px; padding:0 12px; z-index:20; pointer-events:none; flex-wrap:wrap; }
+  .hud-group { display:flex; align-items:center; gap:8px; }
+  .hud-box { background:rgba(255,255,255,.94); border-radius:18px; padding:7px 14px; font-size:min(4.2vw,21px); font-weight:800; color:#2c3e50; pointer-events:auto;
+             box-shadow:0 4px 10px rgba(0,0,0,.16); display:flex; align-items:center; gap:6px; white-space:nowrap; }
   #btnBack { cursor:pointer; }
+  #midiPill { cursor:pointer; font-size:min(3.5vw,16px); }
+  #midiPill.connected { background:#e8f8ee; color:#1b7a3d; border:2px solid #43c465; }
   #targetBox.clickable { cursor:pointer; border:3px solid currentColor; }
   #targetBox.clickable:active { transform:scale(0.95); }
 
-  /* ===== ZONA OBJETIVO (bonus) ===== */
-  #target { position:absolute; left:0; top:0; bottom:0; width:24vw; max-width:240px; z-index:5; pointer-events:none;
-            background:linear-gradient(90deg,rgba(255,255,255,.32),transparent); border-right:4px dashed rgba(255,255,255,.65); }
-  #targetLabel { position:absolute; left:10px; top:45%; transform:translateY(-50%) rotate(-90deg); transform-origin:left center; font-size:min(3.8vw,18px); font-weight:700; color:#fff; text-shadow:1px 1px 2px rgba(0,0,0,.25); opacity:.92; white-space:nowrap; }
+  /* ===== BONUS TARGET ZONE ===== */
+  #target { position:absolute; left:0; top:0; bottom:0; width:22vw; max-width:220px; z-index:5; pointer-events:none;
+            background:linear-gradient(90deg,rgba(255,255,255,.3),transparent); border-right:4px dashed rgba(255,255,255,.65); }
+  #targetLabel { position:absolute; left:10px; top:44%; transform:translateY(-50%) rotate(-90deg); transform-origin:left center;
+                 font-size:min(3.6vw,17px); font-weight:800; color:#fff; text-shadow:1px 1px 2px rgba(0,0,0,.3); opacity:.92; white-space:nowrap; }
 
-  /* ===== BURBUJAS (posicionamiento desacoplado de animaciones) ===== */
+  /* ===== BUBBLES ===== */
   .bubble { position:absolute; left:0; top:0; z-index:15; cursor:pointer; will-change:transform; }
-  .bubble-inner { width:100%; height:100%; border-radius:50%; display:flex; align-items:center; justify-content:center;
-                  color:#fff; font-weight:900; position:relative;
-                  box-shadow:inset -8px -8px 20px rgba(0,0,0,.18), inset 8px 8px 20px rgba(255,255,255,.55), 0 6px 16px rgba(0,0,0,.22);
-                  text-shadow:1px 2px 3px rgba(0,0,0,.38); transition:box-shadow .15s; }
+  .bubble-inner { width:100%; height:100%; border-radius:50%; display:flex; flex-direction:column; align-items:center; justify-content:center;
+                  color:#fff; font-weight:900; position:relative; line-height:1;
+                  box-shadow:inset -8px -8px 20px rgba(0,0,0,.18), inset 8px 8px 20px rgba(255,255,255,.55), 0 6px 16px rgba(0,0,0,.24);
+                  text-shadow:1px 2px 3px rgba(0,0,0,.42); transition:box-shadow .15s; }
   .bubble-inner::before { content:''; position:absolute; top:12%; left:18%; width:26%; height:18%; background:rgba(255,255,255,.75); border-radius:50%; transform:rotate(-25deg); }
-  .bubble.in-zone .bubble-inner { box-shadow:0 0 0 6px rgba(255,215,0,.9), 0 0 24px rgba(255,215,0,.75), inset -8px -8px 20px rgba(0,0,0,.15), inset 8px 8px 20px rgba(255,255,255,.55); }
-  .bubble.pop .bubble-inner { animation:pop .35s ease-out forwards; }
-  .bubble.wiggle .bubble-inner { animation:wiggle .35s ease-in-out; }
+  .bubble.in-zone .bubble-inner { box-shadow:0 0 0 5px rgba(255,215,0,.95), 0 0 22px rgba(255,215,0,.78), inset -8px -8px 20px rgba(0,0,0,.15), inset 8px 8px 20px rgba(255,255,255,.55); }
+  .bubble.pop .bubble-inner { animation:pop .34s ease-out forwards; }
+  .bubble.wiggle .bubble-inner { animation:wiggle .34s ease-in-out; }
   @keyframes pop { 45%{transform:scale(1.38)} 100%{transform:scale(0); opacity:0} }
   @keyframes wiggle { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-10px)} 75%{transform:translateX(10px)} }
 
-  .star-fly { position:absolute; font-size:34px; pointer-events:none; z-index:30; animation:fly 0.95s ease-out forwards; }
-  @keyframes fly { to { transform:translateY(-115px) scale(1.55); opacity:0; } }
+  .star-fly { position:absolute; font-size:32px; pointer-events:none; z-index:30; animation:fly 0.9s ease-out forwards; }
+  @keyframes fly { to { transform:translateY(-110px) scale(1.5); opacity:0; } }
 
-  #combo { position:absolute; top:max(66px, calc(env(safe-area-inset-top) + 56px)); left:50%; transform:translateX(-50%); font-size:min(7.5vw,38px); font-weight:900; color:#ffd700;
-           text-shadow:2px 2px 0 rgba(0,0,0,.35); z-index:20; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; }
+  #combo { position:absolute; top:max(62px, calc(env(safe-area-inset-top) + 52px)); left:50%; transform:translateX(-50%); font-size:min(6.8vw,34px); font-weight:900; color:#ffd700;
+           text-shadow:2px 2px 0 rgba(0,0,0,.38); z-index:20; opacity:0; transition:opacity .25s; pointer-events:none; white-space:nowrap; }
 
-  /* ===== MINI PIANO TÁCTIL (apoyo visual y táctil para pre-lectores) ===== */
-  #pianoBar { position:absolute; left:0; right:0; bottom:0; padding:8px 10px max(10px, env(safe-area-inset-bottom));
-              display:flex; justify-content:center; gap:6px; z-index:22; background:linear-gradient(180deg,transparent,rgba(0,0,0,.22)); }
-  .pkey { flex:1; max-width:92px; height:min(14vh,88px); min-height:56px; border:none; border-radius:16px 16px 20px 20px;
-          color:#fff; font-family:inherit; font-weight:900; font-size:min(4.2vw,20px); cursor:pointer;
-          box-shadow:0 5px 0 rgba(0,0,0,.28), inset 0 4px 10px rgba(255,255,255,.35);
-          text-shadow:1px 1px 2px rgba(0,0,0,.35); transition:transform .08s, filter .08s; }
-  .pkey.sharp { height:min(11.5vh,72px); min-height:48px; align-self:flex-start; filter:brightness(0.88); }
-  .pkey.active, .pkey:active { transform:translateY(4px) scale(0.97); filter:brightness(1.18); box-shadow:0 1px 0 rgba(0,0,0,.28); }
+  /* ===== REALISTIC COLOR-CODED PIANO BAR ===== */
+  #pianoWrap { position:absolute; left:0; right:0; bottom:0; padding:6px 8px max(8px, env(safe-area-inset-bottom));
+               z-index:22; background:linear-gradient(180deg,transparent,rgba(0,0,0,.34)); display:flex; justify-content:center; }
+  #pianoBar { position:relative; display:flex; width:100%; max-width:980px; height:min(15vh, 96px); min-height:64px; gap:3px; }
+  .pkey-white { position:relative; flex:1; height:100%; border:none; border-radius:0 0 14px 14px; background:#ffffff;
+                display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:6px;
+                cursor:pointer; box-shadow:0 5px 0 rgba(0,0,0,.28), inset 0 -6px 0 var(--note-color);
+                font-family:inherit; font-weight:900; font-size:min(3.2vw,16px); color:#22303c; transition:transform .07s, background .07s; }
+  .pkey-white .dot { width:12px; height:12px; border-radius:50%; background:var(--note-color); margin-bottom:3px; box-shadow:0 1px 2px rgba(0,0,0,.25); }
+  .pkey-white.active, .pkey-white:active { transform:translateY(3px); background:color-mix(in srgb, var(--note-color) 28%, #ffffff); box-shadow:0 2px 0 rgba(0,0,0,.28), inset 0 -6px 0 var(--note-color); }
+
+  .pkey-black { position:absolute; top:0; height:60%; z-index:5; border:none; border-radius:0 0 10px 10px;
+                background:linear-gradient(180deg,#2c3242 0%,#151822 100%); color:#fff;
+                display:flex; flex-direction:column; align-items:center; justify-content:flex-end; padding-bottom:4px;
+                cursor:pointer; box-shadow:0 4px 0 rgba(0,0,0,.45), inset 0 -4px 0 var(--note-color);
+                font-family:inherit; font-weight:800; font-size:min(2.3vw,11px); transition:transform .07s, background .07s; }
+  .pkey-black.active, .pkey-black:active { transform:translateY(3px); background:var(--note-color); box-shadow:0 1px 0 rgba(0,0,0,.45); }
 </style>
 </head>
 <body>
-<div id="game" class="world-jardin">
+<div id="game" class="world-garden">
 
-  <!-- ===== PANTALLA INICIO ===== -->
+  <!-- ===== HOME SCREEN ===== -->
   <div id="scrHome" class="screen">
-    <h1>🎹 Burbujas<br>Musicales 🫧</h1>
-    <button class="btn btn-green" onclick="go('scrLevel')">▶️ ¡Jugar!</button>
+    <h1>🎹 Musical<br>Bubbles 🫧</h1>
+    <div class="subtitle">Touch the bubbles or play your real MIDI piano! Ages 2–10</div>
+    <button class="btn btn-green btn-lg" onclick="go('scrLevel')">▶️ Play!</button>
     <div class="row">
-      <button class="btn btn-purple" onclick="go('scrWorld')">🌍 Mundo</button>
-      <button class="btn btn-blue" onclick="go('scrSpeed')">⚡ Velocidad</button>
-      <button class="btn btn-orange" onclick="go('scrMode')">🎯 Modo</button>
+      <button class="btn btn-purple" onclick="go('scrWorld')">🌍 Worlds (8)</button>
+      <button class="btn btn-blue" onclick="go('scrSpeed')">⚡ Speed</button>
+      <button class="btn btn-orange" onclick="go('scrMode')">🎯 Mode</button>
     </div>
-    <div class="card" id="midiStatus">🎹 Piano MIDI: buscando...</div>
+    <div class="card">
+      <span id="midiStatus">🎹 MIDI Piano: checking...</span>
+      <button class="card-btn" onclick="initMIDI(true)">🔄 Connect</button>
+      <button class="card-btn" style="background:#707a8c" onclick="toggleMidiHelp(true)">❓ Help</button>
+    </div>
   </div>
 
-  <!-- ===== NIVELES ===== -->
+  <!-- ===== LEVEL SELECT (AGES 2–10) ===== -->
   <div id="scrLevel" class="screen hidden">
-    <h2>¿Quién va a jugar? 🐾</h2>
-    <div class="row">
-      <button class="btn btn-pink lvl" data-lvl="0">🐣<br>Bean<br><small>Do Re Mi</small></button>
-      <button class="btn btn-green lvl" data-lvl="1">🐶<br>Cachorro<br><small>5 notas</small></button>
-      <button class="btn btn-blue lvl" data-lvl="2">⭐<br>Estrella<br><small>Gama completa</small></button>
-      <button class="btn btn-purple lvl" data-lvl="3">🧙<br>Mago<br><small>+ sostenidos</small></button>
+    <h2>Choose Your Level 🎵</h2>
+    <div class="subtitle">Higher notes float higher — lower notes float lower!</div>
+    <div class="grid-levels">
+      <button class="btn btn-pink lvl" data-lvl="0">🐣 Sprout<small>Ages 2–4 • C D E</small></button>
+      <button class="btn btn-green lvl" data-lvl="1">🐶 Puppy<small>Ages 4–5 • 5 Notes (C–G)</small></button>
+      <button class="btn btn-blue lvl" data-lvl="2">⭐ Star<small>Ages 5–7 • Full Octave (C4–C5)</small></button>
+      <button class="btn btn-purple lvl" data-lvl="3">🧙 Wizard<small>Ages 6–8 • 1 Octave + Sharps</small></button>
+      <button class="btn btn-teal lvl" data-lvl="4">🐉 Explorer<small>Ages 7–9 • 2 Octaves (C4–C6)</small></button>
+      <button class="btn btn-red lvl" data-lvl="5">🏆 Maestro<small>Ages 8–10 • 2 Octaves + Sharps</small></button>
     </div>
-    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Volver</button>
+    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
   </div>
 
-  <!-- ===== MUNDOS ===== -->
+  <!-- ===== WORLD SELECT (8 WORLDS) ===== -->
   <div id="scrWorld" class="screen hidden">
-    <h2>Elige tu mundo 🗺️</h2>
-    <div class="row">
-      <button class="btn btn-green wld" data-w="jardin">🌻 Jardín</button>
-      <button class="btn btn-blue wld" data-w="mar">🌊 Mar</button>
-      <button class="btn btn-purple wld" data-w="espacio">🚀 Espacio</button>
-      <button class="btn btn-pink wld" data-w="dulce">🍬 Dulce</button>
+    <h2>Pick Your World 🗺️</h2>
+    <div class="grid-worlds">
+      <button class="btn btn-green wld" data-w="garden">🌻 Garden</button>
+      <button class="btn btn-blue wld" data-w="ocean">🌊 Ocean</button>
+      <button class="btn btn-indigo wld" data-w="space">🚀 Space</button>
+      <button class="btn btn-pink wld" data-w="candy">🍬 Candy Land</button>
+      <button class="btn btn-teal wld" data-w="dino">🦕 Dino Jungle</button>
+      <button class="btn btn-purple wld" data-w="castle">🏰 Magic Castle</button>
+      <button class="btn btn-red wld" data-w="volcano">🌋 Volcano</button>
+      <button class="btn btn-cyan wld" data-w="arctic">❄️ Arctic</button>
     </div>
-    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Volver</button>
+    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
   </div>
 
-  <!-- ===== VELOCIDAD ===== -->
+  <!-- ===== SPEED SELECT ===== -->
   <div id="scrSpeed" class="screen hidden">
-    <h2>¿Qué tan rápido? 🐢🐰🚀</h2>
+    <h2>How Fast? 🐢🐰🚀⚡</h2>
     <div class="row">
-      <button class="btn btn-green spd" data-s="0">🐢<br>Lento</button>
-      <button class="btn btn-orange spd" data-s="1">🐰<br>Normal</button>
-      <button class="btn btn-pink spd" data-s="2">🚀<br>Rápido</button>
+      <button class="btn btn-green spd" data-s="0">🐢 Slow<small>Gentle</small></button>
+      <button class="btn btn-orange spd" data-s="1">🐰 Normal<small>Steady</small></button>
+      <button class="btn btn-pink spd" data-s="2">🚀 Fast<small>Challenge</small></button>
+      <button class="btn btn-purple spd" data-s="3">⚡ Turbo<small>Pro Speed</small></button>
     </div>
-    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Volver</button>
+    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
   </div>
 
-  <!-- ===== MODO ===== -->
+  <!-- ===== MODE SELECT ===== -->
   <div id="scrMode" class="screen hidden">
-    <h2>¿Cómo jugar? 🎮</h2>
+    <h2>How Do You Want to Play? 🎮</h2>
     <div class="row">
-      <button class="btn btn-green mod" data-m="libre">🫧<br>Libre<br><small>toca todas</small></button>
-      <button class="btn btn-blue mod" data-m="oido">👂<br>¡Escucha!<br><small>busca la nota</small></button>
+      <button class="btn btn-green mod" data-m="free">🫧 Free Play<small>Pop every bubble!</small></button>
+      <button class="btn btn-blue mod" data-m="ear">👂 Ear Mode<small>Listen &amp; find the note</small></button>
     </div>
-    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Volver</button>
+    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
   </div>
 
-  <!-- ===== RESULTADOS ===== -->
+  <!-- ===== RESULTS SCREEN ===== -->
   <div id="scrEnd" class="screen hidden">
     <h1 id="endStars">⭐⭐⭐</h1>
     <h2 id="endScore"></h2>
     <div class="row">
-      <button class="btn btn-green" onclick="startGame()">🔄 Otra vez</button>
-      <button class="btn btn-gray" onclick="go('scrHome')">🏠 Inicio</button>
+      <button class="btn btn-green" onclick="startGame()">🔄 Play Again</button>
+      <button class="btn btn-blue" onclick="go('scrLevel')">🎵 Levels</button>
+      <button class="btn btn-gray" onclick="go('scrHome')">🏠 Home</button>
     </div>
   </div>
 
-  <!-- ===== HUD ===== -->
-  <div id="hud" class="hidden">
-    <div class="hud-box" id="btnBack" role="button" aria-label="Inicio" onclick="exitOrEnd()">🏠</div>
-    <div class="hud-box" id="scoreBox">⭐ 0 / 20</div>
-    <div class="hud-box" id="targetBox" role="button" aria-label="Nota objetivo">🫧 ¡Toca!</div>
+  <!-- ===== MIDI HELP MODAL ===== -->
+  <div id="midiHelpModal" class="hidden" onclick="if(event.target===this) toggleMidiHelp(false)">
+    <div class="modal-box">
+      <h3>🎹 Connect a Real MIDI Piano</h3>
+      <ul>
+        <li><b>USB Piano (Recommended):</b> Plug your keyboard into your Samsung tablet using a <b>USB-OTG / USB-C adapter</b>, then tap <b>Connect</b> in Chrome.</li>
+        <li><b>Bluetooth MIDI:</b> Pair your keyboard using a Bluetooth MIDI bridge app on Android (such as <i>MIDI+BTLE</i>), then tap <b>Connect</b>.</li>
+        <li><b>Play Any Key:</b> Pressing keys on your real piano plays sound, lights up the on-screen keyboard, and pops matching bubbles!</li>
+      </ul>
+      <button class="btn btn-green" style="min-width:0;width:100%" onclick="toggleMidiHelp(false)">Got it! 👍</button>
+    </div>
   </div>
+
+  <!-- ===== GAMEPLAY ELEMENTS ===== -->
+  <div id="staffLines" class="hidden" aria-hidden="true">
+    <div class="staff-line"></div>
+    <div class="staff-line"></div>
+    <div class="staff-line"></div>
+    <div class="staff-line"></div>
+    <div class="staff-line"></div>
+  </div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-group">
+      <div class="hud-box" id="btnBack" role="button" aria-label="Home" onclick="exitOrEnd()">🏠</div>
+      <div class="hud-box" id="scoreBox">⭐ 0 / 25</div>
+    </div>
+    <div class="hud-group">
+      <div class="hud-box" id="midiPill" role="button" title="MIDI Piano Status" onclick="initMIDI(true)">🎹 Touch</div>
+      <div class="hud-box" id="targetBox" role="button" aria-label="Target Note">🫧 Pop!</div>
+    </div>
+  </div>
+
   <div id="combo"></div>
-  <div id="target" class="hidden"><div id="targetLabel">⭐ Zona Bonus 👆</div></div>
-  <div id="pianoBar" class="hidden"></div>
+  <div id="target" class="hidden"><div id="targetLabel">⭐ Bonus Zone 👆</div></div>
+  <div id="pianoWrap" class="hidden"><div id="pianoBar"></div></div>
 </div>
 
 <script>
-/* ==================== CONFIGURACIÓN ==================== */
-const ROUND_GOAL = 20;
-const NOTES = [
-  {name:'Do',  midi:60, color:'#ff5c8a', sharp:false},
-  {name:'Re',  midi:62, color:'#ff9838', sharp:false},
-  {name:'Mi',  midi:64, color:'#f4b400', sharp:false},
-  {name:'Fa',  midi:65, color:'#43c465', sharp:false},
-  {name:'Sol', midi:67, color:'#3d9df3', sharp:false},
-  {name:'La',  midi:69, color:'#9b59d0', sharp:false},
-  {name:'Si',  midi:71, color:'#ff6fb5', sharp:false},
-  {name:'Do₂', midi:72, color:'#e74c3c', sharp:false},
-  {name:'Do#', midi:61, color:'#c0392b', sharp:true},
-  {name:'Re#', midi:63, color:'#8e44ad', sharp:true},
-  {name:'Fa#', midi:66, color:'#16a085', sharp:true},
-  {name:'Sol#',midi:68, color:'#d35400', sharp:true},
-  {name:'La#', midi:70, color:'#34495e', sharp:true}
+/* ==================== MUSICAL DATA (C4–C6, MIDI 60–84) ==================== */
+const PITCH_META = [
+  { letter:'C',  color:'#ff5c8a', sharp:false }, // 0
+  { letter:'C#', color:'#c0392b', sharp:true  }, // 1
+  { letter:'D',  color:'#ff9838', sharp:false }, // 2
+  { letter:'D#', color:'#8e44ad', sharp:true  }, // 3
+  { letter:'E',  color:'#f4b400', sharp:false }, // 4
+  { letter:'F',  color:'#43c465', sharp:false }, // 5
+  { letter:'F#', color:'#16a085', sharp:true  }, // 6
+  { letter:'G',  color:'#3d9df3', sharp:false }, // 7
+  { letter:'G#', color:'#d35400', sharp:true  }, // 8
+  { letter:'A',  color:'#9b59d0', sharp:false }, // 9
+  { letter:'A#', color:'#34495e', sharp:true  }, // 10
+  { letter:'B',  color:'#ff6fb5', sharp:false }  // 11
 ];
+
+function midiName(midi, includeOctave = true){
+  const pc = ((midi % 12) + 12) % 12;
+  const oct = Math.floor(midi / 12) - 1;
+  return includeOctave ? (PITCH_META[pc].letter + oct) : PITCH_META[pc].letter;
+}
+
+// Build full 2-octave catalog: MIDI 60 (C4) through 84 (C6)
+const NOTES = [];
+for(let m = 60; m <= 84; m++){
+  const pc = m % 12;
+  const oct = Math.floor(m / 12) - 1;
+  NOTES.push({
+    midi: m,
+    pc,
+    oct,
+    shortName: PITCH_META[pc].letter,
+    fullName: PITCH_META[pc].letter + oct,
+    color: PITCH_META[pc].color,
+    sharp: PITCH_META[pc].sharp
+  });
+}
+
+function noteIndicesByMidi(midis){
+  return midis.map(m => NOTES.findIndex(n => n.midi === m));
+}
+
 const LEVELS = [
-  {notes:[0,1,2], spawn:2400, label:'🐣'},
-  {notes:[0,1,2,3,4], spawn:2100, label:'🐶'},
-  {notes:[0,1,2,3,4,5,6,7], spawn:1800, label:'⭐'},
-  {notes:[0,8,1,9,2,3,10,4,11,5,12,6,7], spawn:1550, label:'🧙'}
+  { name:'Sprout',   showOctave:false, goal:15, spawn:2450, bubbleScale:0.23, notes:noteIndicesByMidi([60,62,64]) },
+  { name:'Puppy',    showOctave:false, goal:20, spawn:2150, bubbleScale:0.20, notes:noteIndicesByMidi([60,62,64,65,67]) },
+  { name:'Star',     showOctave:false, goal:20, spawn:1850, bubbleScale:0.18, notes:noteIndicesByMidi([60,62,64,65,67,69,71,72]) },
+  { name:'Wizard',   showOctave:false, goal:25, spawn:1650, bubbleScale:0.165, notes:noteIndicesByMidi([60,61,62,63,64,65,66,67,68,69,70,71,72]) },
+  { name:'Explorer', showOctave:true,  goal:25, spawn:1550, bubbleScale:0.155, notes:noteIndicesByMidi([60,62,64,65,67,69,71,72,74,76,77,79,81,83,84]) },
+  { name:'Maestro',  showOctave:true,  goal:30, spawn:1350, bubbleScale:0.145, notes:NOTES.map((_, i) => i) }
 ];
-const SPEEDS = [85, 145, 225]; // px/s
+
+const SPEEDS = [82, 140, 215, 295]; // px/sec
+
 const DECO = {
-  jardin:['🌻','🌷','🦋','🐝','🌈','☁️','🌳','🐞'],
-  mar:['🐠','🐙','🐡','🫧','🐬','🦀','🪸','⛵'],
-  espacio:['🪐','⭐','🌙','🚀','👽','☄️','🛸','✨'],
-  dulce:['🍭','🍬','🧁','🍩','🍰','🍓','🍦','💗']
+  garden:  ['🌻','🌷','🦋','🐝','🌈','☁️','🌳','🐞'],
+  ocean:   ['🐠','🐙','🐡','🫧','🐬','🦀','🪸','🐳'],
+  space:   ['🪐','⭐','🌙','🚀','👽','☄️','🛸','✨'],
+  candy:   ['🍭','🍬','🧁','🍩','🍰','🍓','🍦','💗'],
+  dino:    ['🦕','🦖','🌴','🌋','🥚','🌿','🦎','☀️'],
+  castle:  ['🏰','🐉','🦄','🪄','👑','✨','🧙','🌙'],
+  volcano: ['🌋','🔥','🪨','🦖','☄️','⚡','🐉','🌅'],
+  arctic:  ['❄️','🐧','🐻‍❄️','⛄','🧊','🌌','✨','🦊']
 };
 
-/* ==================== ESTADO ==================== */
-const state = { level:0, speed:1, world:'jardin', mode:'libre', score:0, combo:0, playing:false };
+/* ==================== STATE ==================== */
+const state = { level:0, speed:1, world:'garden', mode:'free', score:0, combo:0, playing:false };
 let bubbles = [], spawnTimer = null, rafId = null, lastT = 0, targetNote = null, targetAudioTimer = null;
+let midiAccessObj = null, midiConnectedCount = 0, midiLastNoteTimer = null;
+
 const game = document.getElementById('game');
+const pianoWrap = document.getElementById('pianoWrap');
 const pianoBar = document.getElementById('pianoBar');
 const targetBox = document.getElementById('targetBox');
+const midiPill = document.getElementById('midiPill');
 
-/* ==================== AUDIO (piano sintetizado con compresor) ==================== */
+function getNoteLabel(idx){
+  const lvl = LEVELS[state.level];
+  const n = NOTES[idx];
+  if(lvl.showOctave) return n.fullName;
+  // In 1-octave levels containing both C4 and C5, show C5 for high C so kids distinguish them
+  if(n.midi === 72 && lvl.notes.includes(0)) return 'C5';
+  return n.shortName;
+}
+
+/* ==================== WEB AUDIO (warm piano + compressor) ==================== */
 let actx = null;
 let masterBus = null;
 
@@ -227,17 +355,16 @@ function playNote(midi, volume = 0.42){
   const f = midiToFreq(midi);
   const noteGain = actx.createGain();
   noteGain.gain.setValueAtTime(0.0001, t);
-  noteGain.gain.exponentialRampToValueAtTime(volume, t + 0.012);
-  noteGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.55);
+  noteGain.gain.exponentialRampToValueAtTime(volume, t + 0.011);
+  noteGain.gain.exponentialRampToValueAtTime(0.0001, t + 1.5);
   noteGain.connect(masterBus);
 
-  // Armónicos tipo piano con decaimiento más rápido en frecuencias altas
   const harmonics = [
-    [1, 1.00, 1.50],
-    [2, 0.40, 1.05],
-    [3, 0.20, 0.72],
-    [4, 0.10, 0.45],
-    [5, 0.05, 0.26]
+    [1, 1.00, 1.45],
+    [2, 0.38, 1.00],
+    [3, 0.18, 0.68],
+    [4, 0.09, 0.42],
+    [5, 0.04, 0.24]
   ];
   harmonics.forEach(([mult, amp, decay]) => {
     const osc = actx.createOscillator();
@@ -252,13 +379,13 @@ function playNote(midi, volume = 0.42){
     osc.stop(t + decay + 0.05);
   });
 
-  // Golpe breve de martillo
-  const nb = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.025), actx.sampleRate);
+  // Soft hammer attack
+  const nb = actx.createBuffer(1, Math.floor(actx.sampleRate * 0.022), actx.sampleRate);
   const d = nb.getChannelData(0);
   for(let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
   const ns = actx.createBufferSource();
   const ng = actx.createGain();
-  ng.gain.value = 0.12;
+  ng.gain.value = 0.11;
   ns.buffer = nb;
   ns.connect(ng);
   ng.connect(noteGain);
@@ -266,82 +393,147 @@ function playNote(midi, volume = 0.42){
 }
 
 function playFanfare(){
-  [60, 64, 67, 72].forEach((m, i) => {
-    setTimeout(() => playNote(m, 0.35), i * 110);
+  [60, 64, 67, 72, 76].forEach((m, i) => {
+    setTimeout(() => playNote(m, 0.34), i * 100);
   });
 }
 
-/* ==================== MIDI (piano conectado USB/BT) ==================== */
+/* ==================== REAL MIDI PIANO SUPPORT ==================== */
 function findNoteIndexForMidi(midiNote){
-  const pool = LEVELS[state.level].notes;
-  // 1) Coincidencia exacta en el nivel actual
+  const lvl = LEVELS[state.level];
+  const pool = lvl.notes;
+  // 1) Exact MIDI match inside current level
   const exact = pool.find(i => NOTES[i].midi === midiNote);
   if(exact !== undefined) return exact;
-  // 2) Coincidencia por clase tonal (cualquier octava) dentro del nivel actual
+  // 2) For 2-octave levels, if within C4–C6 (60–84), do not cross-match octaves unless outside range
   const pc = ((midiNote % 12) + 12) % 12;
-  const byPc = pool.find(i => (NOTES[i].midi % 12) === pc);
-  if(byPc !== undefined) return byPc;
-  // 3) Coincidencia global por clase tonal
-  return NOTES.findIndex(n => (n.midi % 12) === pc);
+  if(!lvl.showOctave || midiNote < 60 || midiNote > 84){
+    // Prefer closest octave inside current level
+    const matches = pool.filter(i => NOTES[i].pc === pc);
+    if(matches.length > 0){
+      matches.sort((a, b) => Math.abs(NOTES[a].midi - midiNote) - Math.abs(NOTES[b].midi - midiNote));
+      return matches[0];
+    }
+  }
+  return -1;
+}
+
+function setPianoKeyActive(idx, active){
+  const key = pianoBar.querySelector(`[data-idx="${idx}"]`);
+  if(key) key.classList.toggle('active', active);
 }
 
 function flashPianoKey(idx){
-  const key = pianoBar.querySelector(`.pkey[data-idx="${idx}"]`);
-  if(!key) return;
-  key.classList.add('active');
-  setTimeout(() => key.classList.remove('active'), 180);
+  setPianoKeyActive(idx, true);
+  setTimeout(() => setPianoKeyActive(idx, false), 190);
 }
 
-function triggerNoteByKey(idx, rawMidi){
-  flashPianoKey(idx);
+function showLiveMidiNote(midiNote){
+  const label = midiName(midiNote, true);
+  midiPill.textContent = '🎹 ' + label;
+  midiPill.classList.add('connected');
+  clearTimeout(midiLastNoteTimer);
+  midiLastNoteTimer = setTimeout(updateMidiUI, 1200);
+}
+
+function triggerNoteByInput(idx, rawMidi, fromMidi = false){
+  if(fromMidi){
+    showLiveMidiNote(rawMidi);
+    if(idx >= 0) setPianoKeyActive(idx, true);
+  } else if(idx >= 0){
+    flashPianoKey(idx);
+  }
+
+  const soundMidi = rawMidi !== undefined ? rawMidi : NOTES[idx].midi;
+
   if(!state.playing){
-    playNote(rawMidi !== undefined ? rawMidi : NOTES[idx].midi);
+    playNote(soundMidi);
     return;
   }
-  // Buscar la burbuja activa más a la izquierda de esa nota (priorizando zona bonus)
+  if(idx < 0){
+    playNote(soundMidi);
+    return;
+  }
+
+  // Pop the leftmost active bubble matching this note
   const matching = bubbles
     .filter(b => !b.dead && b.idx === idx)
     .sort((a, b) => a.x - b.x);
   if(matching.length > 0){
-    hitNote(idx, matching[0]);
+    hitNote(idx, matching[0], soundMidi);
   } else {
-    // Suena la tecla del piano, pero no suma puntos fantasmas si no había burbuja
-    playNote(rawMidi !== undefined ? rawMidi : NOTES[idx].midi);
+    // Still play the real note so kids hear their piano without awarding fake points
+    playNote(soundMidi);
   }
 }
 
-if('requestMIDIAccess' in navigator){
-  navigator.requestMIDIAccess().then(midi => {
-    const statusEl = document.getElementById('midiStatus');
-    const bind = () => {
-      const inputs = Array.from(midi.inputs.values());
-      inputs.forEach(inp => {
-        inp.onmidimessage = e => {
-          const [cmd, note, vel] = e.data;
-          if((cmd & 0xf0) === 0x90 && vel > 0){
-            const idx = findNoteIndexForMidi(note);
-            if(idx >= 0) triggerNoteByKey(idx, note);
-            else playNote(note);
-          }
-        };
-      });
-      if(inputs.length > 0){
-        const names = inputs.map(i => i.name).filter(Boolean).join(', ');
-        statusEl.textContent = '🎹 Piano MIDI: ¡conectado! ' + (names ? '(' + names + ')' : '🎉');
-      } else {
-        statusEl.textContent = '🎹 Piano MIDI: sin conectar (usa los dedos 👆)';
-      }
-    };
-    bind();
-    midi.onstatechange = bind;
-  }).catch(() => {
-    document.getElementById('midiStatus').textContent = '🎹 MIDI no disponible: toca la tablet 👆';
-  });
-} else {
-  document.getElementById('midiStatus').textContent = '🎹 MIDI no disponible: toca la tablet 👆';
+function updateMidiUI(){
+  const statusEl = document.getElementById('midiStatus');
+  if(!('requestMIDIAccess' in navigator)){
+    statusEl.textContent = '🎹 Web MIDI not supported here — touch mode ready! 👆';
+    midiPill.textContent = '🎹 Touch';
+    midiPill.classList.remove('connected');
+    return;
+  }
+  if(!midiAccessObj){
+    statusEl.textContent = '🎹 MIDI Piano: tap Connect to pair USB/BT piano';
+    midiPill.textContent = '🎹 Connect MIDI';
+    midiPill.classList.remove('connected');
+    return;
+  }
+  const inputs = Array.from(midiAccessObj.inputs.values());
+  midiConnectedCount = inputs.length;
+  if(inputs.length > 0){
+    const names = inputs.map(i => i.name).filter(Boolean).join(', ');
+    statusEl.textContent = '🎹 MIDI Connected: ' + (names || 'Piano Ready! 🎉');
+    midiPill.textContent = '🎹 MIDI Ready';
+    midiPill.classList.add('connected');
+  } else {
+    statusEl.textContent = '🎹 No MIDI piano detected yet (plug in USB or tap Touch 👆)';
+    midiPill.textContent = '🎹 No MIDI';
+    midiPill.classList.remove('connected');
+  }
 }
 
-/* ==================== NAVEGACIÓN Y SELECCIÓN ==================== */
+function bindMidiInputs(){
+  if(!midiAccessObj) return;
+  midiAccessObj.inputs.forEach(inp => {
+    inp.onmidimessage = e => {
+      const [status, note, vel] = e.data;
+      const cmd = status & 0xf0;
+      const idx = findNoteIndexForMidi(note);
+      if(cmd === 0x90 && vel > 0){
+        triggerNoteByInput(idx, note, true);
+      } else if(cmd === 0x80 || (cmd === 0x90 && vel === 0)){
+        if(idx >= 0) setPianoKeyActive(idx, false);
+      }
+    };
+  });
+  updateMidiUI();
+}
+
+function initMIDI(userTriggered = false){
+  if(userTriggered) ensureAudio();
+  if(!('requestMIDIAccess' in navigator)){
+    updateMidiUI();
+    return;
+  }
+  navigator.requestMIDIAccess({ sysex: false }).then(midi => {
+    midiAccessObj = midi;
+    bindMidiInputs();
+    midi.onstatechange = bindMidiInputs;
+  }).catch(() => {
+    document.getElementById('midiStatus').textContent = '🎹 MIDI permission blocked — touch mode active 👆';
+    midiPill.textContent = '🎹 Touch';
+    midiPill.classList.remove('connected');
+  });
+}
+
+function toggleMidiHelp(show){
+  document.getElementById('midiHelpModal').classList.toggle('hidden', !show);
+}
+
+/* ==================== NAVIGATION & SELECTIONS ==================== */
 function syncSelections(){
   document.querySelectorAll('.lvl').forEach(x => x.classList.toggle('selected', +x.dataset.lvl === state.level));
   document.querySelectorAll('.wld').forEach(x => x.classList.toggle('selected', x.dataset.w === state.world));
@@ -360,7 +552,7 @@ document.querySelectorAll('.lvl').forEach(b => b.onclick = () => {
   state.level = +b.dataset.lvl;
   syncSelections();
   playNote(NOTES[LEVELS[state.level].notes[0]].midi, 0.3);
-  setTimeout(startGame, 260);
+  setTimeout(startGame, 240);
 });
 
 document.querySelectorAll('.wld').forEach(b => b.onclick = () => {
@@ -386,45 +578,88 @@ function applyWorld(){
   game.className = 'world-' + state.world;
   document.querySelectorAll('.deco').forEach(d => d.remove());
   const emojis = DECO[state.world];
-  for(let i = 0; i < 8; i++){
+  for(let i = 0; i < 9; i++){
     const d = document.createElement('div');
     d.className = 'deco';
     d.textContent = emojis[i % emojis.length];
-    d.style.left = (5 + Math.random() * 88) + 'vw';
-    d.style.top = (8 + Math.random() * 72) + 'vh';
+    d.style.left = (4 + Math.random() * 88) + 'vw';
+    d.style.top = (8 + Math.random() * 70) + 'vh';
     d.style.animationDelay = (Math.random() * 5) + 's';
-    d.style.fontSize = (30 + Math.random() * 38) + 'px';
+    d.style.fontSize = (28 + Math.random() * 36) + 'px';
     game.appendChild(d);
   }
 }
 
-/* ==================== MINI PIANO TÁCTIL ==================== */
+/* ==================== REALISTIC PIANO KEYBOARD BAR ==================== */
 function renderPianoBar(){
   pianoBar.innerHTML = '';
   const pool = LEVELS[state.level].notes;
-  pool.forEach(idx => {
+  const whiteIndices = pool.filter(i => !NOTES[i].sharp);
+  const sharpIndices = pool.filter(i => NOTES[i].sharp);
+  const whiteCount = whiteIndices.length;
+
+  // Render white keys in flex row
+  whiteIndices.forEach(idx => {
     const n = NOTES[idx];
     const btn = document.createElement('button');
-    btn.className = 'pkey' + (n.sharp ? ' sharp' : '');
+    btn.className = 'pkey-white';
     btn.dataset.idx = idx;
-    btn.style.background = n.color;
-    btn.textContent = n.name;
+    btn.style.setProperty('--note-color', n.color);
+    btn.innerHTML = `<span class="dot"></span><span>${getNoteLabel(idx)}</span>`;
     btn.addEventListener('pointerdown', e => {
       e.stopPropagation();
-      triggerNoteByKey(idx);
+      triggerNoteByInput(idx, n.midi, false);
+    });
+    pianoBar.appendChild(btn);
+  });
+
+  // Overlay black sharp keys accurately between their neighboring white keys
+  const blackWidthPct = Math.min(8.5, (100 / whiteCount) * 0.64);
+  sharpIndices.forEach(idx => {
+    const n = NOTES[idx];
+    const leftWhitePos = whiteIndices.findIndex(wi => NOTES[wi].midi === n.midi - 1);
+    if(leftWhitePos < 0) return;
+    const centerPct = ((leftWhitePos + 1) / whiteCount) * 100;
+
+    const btn = document.createElement('button');
+    btn.className = 'pkey-black';
+    btn.dataset.idx = idx;
+    btn.style.setProperty('--note-color', n.color);
+    btn.style.width = blackWidthPct + '%';
+    btn.style.left = (centerPct - blackWidthPct / 2) + '%';
+    btn.textContent = n.shortName;
+    btn.addEventListener('pointerdown', e => {
+      e.stopPropagation();
+      triggerNoteByInput(idx, n.midi, false);
     });
     pianoBar.appendChild(btn);
   });
 }
 
-/* ==================== JUEGO ==================== */
+/* ==================== GAMEPLAY ENGINE ==================== */
+function getPlayableTop(){ return 64; }
 function getPlayableHeight(){
-  const barH = pianoBar.offsetHeight || 88;
-  return Math.max(200, innerHeight - barH - 70);
+  const barH = pianoWrap.offsetHeight || 104;
+  return Math.max(180, innerHeight - barH - getPlayableTop() - 8);
+}
+function getZoneWidth(){ return Math.min(innerWidth * 0.22, 220); }
+
+// Higher-pitched notes appear higher on screen; lower-pitched notes appear lower!
+function computePitchYNorm(midi){
+  const pool = LEVELS[state.level].notes;
+  const minMidi = NOTES[pool[0]].midi;
+  const maxMidi = NOTES[pool[pool.length - 1]].midi;
+  const pitchRatio = (maxMidi === minMidi) ? 0.5 : (midi - minMidi) / (maxMidi - minMidi);
+  // Invert so high pitch = small yNorm (near top), low pitch = large yNorm (near bottom)
+  const baseNorm = (1 - pitchRatio) * 0.84 + 0.08;
+  // Tiny organic variation (±2.5%) so repeated notes feel alive while strictly preserving pitch height
+  const jitter = (Math.random() - 0.5) * 0.05;
+  return Math.max(0.04, Math.min(0.94, baseNorm + jitter));
 }
 
-function getZoneWidth(){
-  return Math.min(innerWidth * 0.24, 240);
+function yFromNorm(yNorm, size){
+  const avail = Math.max(40, getPlayableHeight() - size);
+  return getPlayableTop() + yNorm * avail;
 }
 
 function startGame(){
@@ -440,15 +675,17 @@ function startGame(){
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById('hud').classList.remove('hidden');
   document.getElementById('target').classList.remove('hidden');
-  pianoBar.classList.remove('hidden');
+  document.getElementById('staffLines').classList.remove('hidden');
+  pianoWrap.classList.remove('hidden');
 
   updateHUD();
+  updateMidiUI();
   pickTarget(true);
 
   clearInterval(spawnTimer);
   spawnTimer = setInterval(spawnBubble, LEVELS[state.level].spawn);
   spawnBubble();
-  setTimeout(spawnBubble, 800);
+  setTimeout(spawnBubble, 750);
 
   lastT = performance.now();
   cancelAnimationFrame(rafId);
@@ -472,28 +709,30 @@ function stopGameLoop(){
   bubbles = [];
   document.getElementById('hud').classList.add('hidden');
   document.getElementById('target').classList.add('hidden');
-  pianoBar.classList.add('hidden');
+  document.getElementById('staffLines').classList.add('hidden');
+  pianoWrap.classList.add('hidden');
   document.getElementById('combo').style.opacity = 0;
 }
 
 function endGame(completed = false){
+  const goal = LEVELS[state.level].goal;
   stopGameLoop();
   if(completed) playFanfare();
-  const stars = state.score >= ROUND_GOAL ? '⭐⭐⭐' : state.score >= 10 ? '⭐⭐' : state.score >= 1 ? '⭐' : '🎈';
+  const stars = state.score >= goal ? '⭐⭐⭐' : state.score >= Math.ceil(goal / 2) ? '⭐⭐' : state.score >= 1 ? '⭐' : '🎈';
   document.getElementById('endStars').textContent = stars;
   document.getElementById('endScore').textContent =
-    (completed ? '¡Ronda completada! ' : '') +
-    '¡Conseguiste ' + state.score + ' puntos! ' +
-    (state.score >= 10 ? '🎉🥳' : '💪 ¡inténtalo de nuevo!');
+    (completed ? 'Awesome! Round Complete! ' : '') +
+    'You scored ' + state.score + ' points! ' +
+    (state.score >= 10 ? '🎉🥳' : '💪 Keep practicing!');
   go('scrEnd');
 }
 
 function pickTarget(immediate = false){
   clearTimeout(targetAudioTimer);
-  if(state.mode !== 'oido'){
+  if(state.mode !== 'ear'){
     targetNote = null;
-    targetBox.textContent = '🫧 ¡Toca!';
-    targetBox.style.color = '#333';
+    targetBox.textContent = '🫧 Pop!';
+    targetBox.style.color = '#2c3e50';
     targetBox.classList.remove('clickable');
     return;
   }
@@ -503,11 +742,11 @@ function pickTarget(immediate = false){
     next = pool[(pool.indexOf(next) + 1) % pool.length];
   }
   targetNote = next;
-  targetBox.textContent = '🔊 🎯 ' + NOTES[targetNote].name;
+  targetBox.textContent = '🔊 🎯 ' + getNoteLabel(targetNote);
   targetBox.style.color = NOTES[targetNote].color;
   targetBox.classList.add('clickable');
   targetAudioTimer = setTimeout(() => {
-    if(state.playing && state.mode === 'oido' && targetNote !== null){
+    if(state.playing && state.mode === 'ear' && targetNote !== null){
       playNote(NOTES[targetNote].midi, 0.38);
     }
   }, immediate ? 180 : 320);
@@ -515,17 +754,18 @@ function pickTarget(immediate = false){
 
 targetBox.addEventListener('pointerdown', e => {
   e.stopPropagation();
-  if(state.playing && state.mode === 'oido' && targetNote !== null){
+  if(state.playing && state.mode === 'ear' && targetNote !== null){
     playNote(NOTES[targetNote].midi, 0.42);
     flashPianoKey(targetNote);
   }
 });
 
 function updateHUD(){
-  document.getElementById('scoreBox').textContent = '⭐ ' + state.score + ' / ' + ROUND_GOAL;
+  const goal = LEVELS[state.level].goal;
+  document.getElementById('scoreBox').textContent = '⭐ ' + state.score + ' / ' + goal;
   const c = document.getElementById('combo');
   if(state.combo >= 3){
-    c.textContent = '🔥 x' + state.combo + ' 🔥';
+    c.textContent = '🔥 ' + state.combo + 'x Streak! 🔥';
     c.style.opacity = 1;
   } else {
     c.style.opacity = 0;
@@ -534,15 +774,16 @@ function updateHUD(){
 
 function spawnBubble(){
   if(!state.playing) return;
-  const pool = LEVELS[state.level].notes;
+  const lvl = LEVELS[state.level];
+  const pool = lvl.notes;
   let idx;
-  if(state.mode === 'oido' && targetNote !== null && Math.random() < 0.6) idx = targetNote;
+  if(state.mode === 'ear' && targetNote !== null && Math.random() < 0.6) idx = targetNote;
   else idx = pool[Math.floor(Math.random() * pool.length)];
 
   const n = NOTES[idx];
-  const size = Math.max(72, Math.min(innerWidth, innerHeight) * (state.level === 0 ? 0.24 : 0.18));
-  const yRatio = 0.14 + Math.random() * 0.68;
-  const y = 64 + yRatio * Math.max(80, getPlayableHeight() - size);
+  const size = Math.max(66, Math.min(innerWidth, innerHeight) * lvl.bubbleScale);
+  const yNorm = computePitchYNorm(n.midi);
+  const y = yFromNorm(yNorm, size);
   const x = innerWidth + 12;
 
   const el = document.createElement('div');
@@ -552,13 +793,14 @@ function spawnBubble(){
 
   const inner = document.createElement('div');
   inner.className = 'bubble-inner';
-  inner.style.fontSize = (size * 0.32) + 'px';
+  const label = getNoteLabel(idx);
+  inner.style.fontSize = (size * (label.length >= 3 ? 0.28 : 0.34)) + 'px';
   inner.style.background = `radial-gradient(circle at 35% 35%, ${n.color}f2, ${n.color}aa)`;
-  inner.textContent = n.name;
+  inner.textContent = label;
   el.appendChild(inner);
   game.appendChild(el);
 
-  const b = { el, x, y, yRatio, size, idx, dead: false };
+  const b = { el, x, y, yNorm, size, idx, dead: false };
   el.addEventListener('pointerdown', e => {
     e.stopPropagation();
     if(b.dead) return;
@@ -567,14 +809,13 @@ function spawnBubble(){
   bubbles.push(b);
 }
 
-function hitNote(idx, b){
+function hitNote(idx, b, overrideMidi){
   if(b && b.dead) return;
   const n = NOTES[idx];
-  playNote(n.midi);
+  playNote(overrideMidi !== undefined ? overrideMidi : n.midi);
   flashPianoKey(idx);
 
-  // Modo Oído: si toca una nota incorrecta, dar pista suave sin sumar puntos
-  if(state.mode === 'oido' && targetNote !== null && idx !== targetNote){
+  if(state.mode === 'ear' && targetNote !== null && idx !== targetNote){
     state.combo = 0;
     updateHUD();
     if(b){
@@ -587,7 +828,7 @@ function hitNote(idx, b){
   }
 
   const inZone = b && (b.x + b.size * 0.5) <= getZoneWidth();
-  const basePts = (state.mode === 'oido' && targetNote !== null && idx === targetNote) ? 2 : 1;
+  const basePts = (state.mode === 'ear' && targetNote !== null && idx === targetNote) ? 2 : 1;
   const pts = basePts + (inZone ? 1 : 0);
 
   state.combo++;
@@ -604,17 +845,17 @@ function hitNote(idx, b){
     setTimeout(() => {
       b.el.remove();
       bubbles = bubbles.filter(x => x !== b);
-    }, 360);
+    }, 350);
   }
 
-  if(state.score >= ROUND_GOAL){
+  if(state.score >= LEVELS[state.level].goal){
     setTimeout(() => {
       if(state.playing) endGame(true);
-    }, 420);
+    }, 400);
     return;
   }
 
-  if(state.mode === 'oido' && targetNote !== null && idx === targetNote){
+  if(state.mode === 'ear' && targetNote !== null && idx === targetNote){
     pickTarget(false);
   }
 }
@@ -624,11 +865,11 @@ function flyEmoji(x, y, icons){
     const s = document.createElement('div');
     s.className = 'star-fly';
     s.textContent = icon;
-    s.style.left = (x - 18 + (Math.random() * 54 - 27)) + 'px';
-    s.style.top = (y - 18) + 'px';
+    s.style.left = (x - 16 + (Math.random() * 50 - 25)) + 'px';
+    s.style.top = (y - 16) + 'px';
     s.style.animationDelay = (i * 0.08) + 's';
     game.appendChild(s);
-    setTimeout(() => s.remove(), 1050);
+    setTimeout(() => s.remove(), 1000);
   });
 }
 
@@ -636,7 +877,7 @@ function loop(t){
   if(!state.playing) return;
   const dt = Math.min((t - lastT) / 1000, 0.05);
   lastT = t;
-  const v = SPEEDS[state.speed] * (1 + state.score * 0.008);
+  const v = SPEEDS[state.speed] * (1 + state.score * 0.007);
   const zoneW = getZoneWidth();
 
   for(const b of bubbles){
@@ -648,7 +889,7 @@ function loop(t){
     if(b.x < -b.size * 1.15){
       b.dead = true;
       b.el.remove();
-      if(state.mode === 'oido' && b.idx === targetNote){
+      if(state.mode === 'ear' && b.idx === targetNote){
         state.combo = 0;
         updateHUD();
       }
@@ -658,26 +899,25 @@ function loop(t){
   rafId = requestAnimationFrame(loop);
 }
 
-/* Mantener burbujas dentro del viewport al rotar la tablet */
+/* Keep pitch height accurate on tablet rotation / resize */
 window.addEventListener('resize', () => {
   if(!state.playing) return;
-  const playableH = getPlayableHeight();
   for(const b of bubbles){
-    b.y = 64 + b.yRatio * Math.max(80, playableH - b.size);
+    b.y = yFromNorm(b.yNorm, b.size);
     b.x = Math.min(b.x, innerWidth + b.size);
     b.el.style.transform = `translate3d(${b.x}px, ${b.y}px, 0)`;
   }
 });
 
-/* Tap libre en el fondo = nota aleatoria del nivel (excluyendo HUD, menús y mini-piano) */
+/* Background tap plays a gentle random note from current level */
 game.addEventListener('pointerdown', e => {
   if(!state.playing) return;
-  if(e.target.closest('.bubble, #hud, .screen, #pianoBar')) return;
+  if(e.target.closest('.bubble, #hud, .screen, #pianoWrap, #midiHelpModal')) return;
   const pool = LEVELS[state.level].notes;
-  playNote(NOTES[pool[Math.floor(Math.random() * pool.length)]].midi, 0.28);
+  playNote(NOTES[pool[Math.floor(Math.random() * pool.length)]].midi, 0.26);
 });
 
-/* Registro del Service Worker para modo PWA offline */
+/* Service Worker for offline PWA */
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
@@ -686,6 +926,7 @@ if('serviceWorker' in navigator && location.protocol.startsWith('http')){
 
 applyWorld();
 syncSelections();
+initMIDI(false);
 </script>
 </body>
 </html>
