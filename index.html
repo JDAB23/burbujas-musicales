@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" type="image/svg+xml" href="./icon.svg">
-<title>🎹 Musical Bubbles — Teacher Edition</title>
+<title>🎹 Musical Bubbles — My Piano Journey</title>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; }
   html,body { width:100%; height:100%; overflow:hidden; font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',system-ui,sans-serif; touch-action:manipulation; }
@@ -216,21 +216,21 @@
   <!-- ===== HOME SCREEN ===== -->
   <div id="scrHome" class="screen">
     <h1>🎹 Musical<br>Bubbles 🫧</h1>
-    <div class="subtitle">Conservatory Sight-Reading • Grand Staff Expansion • Ages 2–10</div>
+    <div class="subtitle">My Piano Sight-Reading Journey • Ages 2–10</div>
 
     <div class="card">
-      <span id="activeStudentLabel">👤 Guest Student</span>
-      <button class="card-btn" style="background:#43c465" onclick="go('scrStudents')">👩‍🎓 Students &amp; Progress</button>
+      <span id="activeStudentLabel">🐣 Piano Explorer</span>
+      <button class="card-btn" style="background:#43c465" onclick="go('scrProfile')">🏆 My Profile &amp; Trophies</button>
     </div>
 
-    <button class="btn btn-green btn-lg" onclick="go('scrLevel')">▶️ Curriculum &amp; Play!</button>
+    <button class="btn btn-green btn-lg" onclick="go('scrLevel')">▶️ Start Practicing!</button>
 
     <div class="row">
       <button class="btn btn-purple" onclick="go('scrWorld')">🌍 Worlds (8)</button>
       <button class="btn btn-blue" onclick="go('scrSpeed')">⚡ Speed</button>
     </div>
 
-    <!-- Quick Teacher Controls on Home -->
+    <!-- Quick Practice Settings -->
     <div class="teacher-bar" id="homeTeacherBar"></div>
 
     <div class="card">
@@ -252,31 +252,38 @@
     <button class="btn btn-gray btn-sm" onclick="go('scrHome')">⬅️ Back to Home</button>
   </div>
 
-  <!-- ===== STUDENT PROFILES & TEACHER SCREEN ===== -->
-  <div id="scrStudents" class="screen hidden">
-    <h2>👩‍🎓 Student Profiles &amp; Class Tracker</h2>
+  <!-- ===== MY PIANO PROFILE & TROPHY ROOM (INDIVIDUAL STUDENT EDITION) ===== -->
+  <div id="scrProfile" class="screen hidden">
+    <h2>🏆 My Piano Profile &amp; Trophies</h2>
     <div class="panel">
-      <form class="student-form" onsubmit="event.preventDefault(); createStudent();">
-        <input id="inpStudentName" type="text" placeholder="Student name (e.g., Emma)" maxlength="28" required>
-        <select id="inpStudentAge" aria-label="Student age">
+      <form class="student-form" onsubmit="event.preventDefault(); saveMyProfile();">
+        <input id="inpMyName" type="text" placeholder="Your name (e.g., Emma)" maxlength="28" required>
+        <select id="inpMyAge" aria-label="Your age">
           <option value="3">Age 3</option><option value="4">Age 4</option><option value="5">Age 5</option>
           <option value="6" selected>Age 6</option><option value="7">Age 7</option><option value="8">Age 8</option>
           <option value="9">Age 9</option><option value="10">Age 10</option>
         </select>
-        <select id="inpStudentAvatar" aria-label="Avatar">
+        <select id="inpMyAvatar" aria-label="Avatar">
           <option value="🐣">🐣</option><option value="🐶">🐶</option><option value="🐱">🐱</option>
           <option value="🦊">🦊</option><option value="🦁">🦁</option><option value="🐼">🐼</option>
           <option value="🦄">🦄</option><option value="🦖">🦖</option><option value="🐸">🐸</option>
           <option value="🦋">🦋</option>
         </select>
-        <button type="submit" class="btn btn-green btn-sm">➕ Add Student</button>
+        <button type="submit" class="btn btn-green btn-sm">💾 Save Profile</button>
       </form>
-      <div id="studentList" class="student-list"></div>
+      <div class="stats-grid" id="myStatsGrid"></div>
+      <div style="max-height:34dvh;overflow-y:auto;">
+        <table class="session-table">
+          <thead>
+            <tr>
+              <th>Date</th><th>Clef</th><th>Exercise</th><th>Grade</th><th>Accuracy</th><th>Score</th>
+            </tr>
+          </thead>
+          <tbody id="myHistoryBody"></tbody>
+        </table>
+      </div>
     </div>
-    <div class="row">
-      <button class="btn btn-blue btn-sm" onclick="exportAllCSV()">📥 Export Class CSV</button>
-      <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
-    </div>
+    <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
   </div>
 
   <!-- ===== WORLD SELECT (8 WORLDS) ===== -->
@@ -318,8 +325,8 @@
     <div class="row">
       <button class="btn btn-green" onclick="startGame()">🔄 Play Again</button>
       <button class="btn btn-teal" id="btnNextEx" onclick="playNextExercise()">⏭️ Next Exercise</button>
-      <button class="btn btn-blue" onclick="go('scrLevel')">🎼 Curriculum</button>
-      <button class="btn btn-purple" onclick="go('scrStudents')">📊 Progress</button>
+      <button class="btn btn-blue" onclick="go('scrLevel')">🎼 My Journey</button>
+      <button class="btn btn-purple" onclick="go('scrProfile')">🏆 My Trophies</button>
       <button class="btn btn-gray" onclick="go('scrHome')">🏠 Home</button>
     </div>
   </div>
@@ -391,9 +398,9 @@
 
 <script src="./curriculum.js"></script>
 <script>
-/* ==================== SETTINGS & PERSISTENCE ==================== */
-const STORAGE_KEY = 'musical_bubbles_students_v2';
-const SETTINGS_KEY = 'musical_bubbles_teacher_settings_v1';
+/* ==================== SETTINGS & PERSISTENCE (STUDENT EDITION) ==================== */
+const STORAGE_KEY = 'musical_bubbles_student_personal_v1';
+const SETTINGS_KEY = 'musical_bubbles_student_settings_v1';
 
 let teacherSettings = {
   showLetters: true,        // Teacher option: hide/show letters inside bubbles
@@ -431,7 +438,7 @@ function toggleTeacherSetting(key) {
 
 function renderTeacherBars() {
   const html = `
-    <span style="font-weight:900;font-size:13px;color:#334155;">👩‍🏫 Teacher Options:</span>
+    <span style="font-weight:900;font-size:13px;color:#334155;">⚙️ Practice Settings:</span>
     <button class="toggle-pill ${teacherSettings.showLetters ? 'on' : ''}" onclick="toggleTeacherSetting('showLetters')">
       🔤 Note Letters: ${teacherSettings.showLetters ? 'ON' : 'OFF (Sight-Read)'}
     </button>
@@ -454,202 +461,92 @@ function updateHudToggles() {
   document.getElementById('hudFingersBtn').textContent = teacherSettings.showFingers ? '🖐️ ON' : '🖐️ OFF';
 }
 
-/* ==================== STUDENT PROFILES ==================== */
-let profilesData = { activeId: null, students: [] };
-let viewingStudentId = null;
+/* ==================== SINGLE PERSONAL STUDENT PROFILE ==================== */
+let myProfile = {
+  id: 'me',
+  name: 'Piano Explorer',
+  age: 6,
+  avatar: '🐣',
+  sessions: []
+};
 
 function loadProfiles() {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('musical_bubbles_students_v1');
+    const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.students)) profilesData = parsed;
+      if (parsed && typeof parsed.name === 'string') myProfile = parsed;
     }
   } catch (_) {}
   updateActiveStudentUI();
 }
 
 function saveProfiles() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(profilesData)); } catch (_) {}
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(myProfile)); } catch (_) {}
   updateActiveStudentUI();
 }
 
-function getActiveStudent() {
-  return profilesData.students.find(s => s.id === profilesData.activeId) || null;
-}
+function getActiveStudent() { return myProfile; }
 
-function createStudent() {
-  const nameEl = document.getElementById('inpStudentName');
-  const ageEl = document.getElementById('inpStudentAge');
-  const avatarEl = document.getElementById('inpStudentAvatar');
-  const name = nameEl.value.trim();
+function saveMyProfile() {
+  const name = document.getElementById('inpMyName').value.trim();
   if (!name) return;
-  const student = {
-    id: 'st_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-    name,
-    age: +ageEl.value,
-    avatar: avatarEl.value,
-    note: '',
-    sessions: []
-  };
-  profilesData.students.push(student);
-  profilesData.activeId = student.id;
-  nameEl.value = '';
+  myProfile.name = name;
+  myProfile.age = +document.getElementById('inpMyAge').value;
+  myProfile.avatar = document.getElementById('inpMyAvatar').value;
   saveProfiles();
-  renderStudentList();
-}
-
-function selectStudent(id) {
-  profilesData.activeId = id;
-  saveProfiles();
-  renderStudentList();
-}
-
-function deleteStudent(id) {
-  const st = profilesData.students.find(s => s.id === id);
-  if (!st || !confirm(`Delete student "${st.name}" and all their class history?`)) return;
-  profilesData.students = profilesData.students.filter(s => s.id !== id);
-  if (profilesData.activeId === id) {
-    profilesData.activeId = profilesData.students[0] ? profilesData.students[0].id : null;
-  }
-  saveProfiles();
-  renderStudentList();
+  renderProfileScreen();
 }
 
 function updateActiveStudentUI() {
-  const st = getActiveStudent();
-  document.getElementById('activeStudentLabel').textContent = st ? `${st.avatar} ${st.name} (Age ${st.age})` : '👤 Guest Student';
-  document.getElementById('studentHud').textContent = st ? `${st.avatar} ${st.name}` : '👤 Guest';
+  const doneIds = new Set(myProfile.sessions.filter(s => s.stars >= 1).map(s => s.exerciseId));
+  document.getElementById('activeStudentLabel').textContent =
+    `${myProfile.avatar} ${myProfile.name} • ${doneIds.size}/${ALL_EXERCISES.length} Exercises`;
+  document.getElementById('studentHud').textContent = `${myProfile.avatar} ${myProfile.name}`;
 }
 
 function getBestStarsForExercise(exId) {
-  const st = getActiveStudent();
-  if (!st) return 0;
   let best = 0;
-  st.sessions.forEach(s => { if (s.exerciseId === exId && s.stars > best) best = s.stars; });
+  myProfile.sessions.forEach(s => { if (s.exerciseId === exId && s.stars > best) best = s.stars; });
   return best;
 }
 
-function renderStudentList() {
-  const container = document.getElementById('studentList');
-  if (profilesData.students.length === 0) {
-    container.innerHTML = `<div style="grid-column:1/-1;text-align:center;color:#64748b;padding:18px;font-weight:700;">
-      No student profiles yet. Add your first student above to track every class!
-    </div>`;
-    return;
-  }
-  container.innerHTML = '';
-  profilesData.students.forEach(st => {
-    const isActive = st.id === profilesData.activeId;
-    const count = st.sessions.length;
-    const avgAcc = count ? Math.round(st.sessions.reduce((a, x) => a + x.accuracy, 0) / count) : 0;
-    const totalStars = st.sessions.reduce((a, x) => a + x.stars, 0);
-    const card = document.createElement('div');
-    card.className = 'student-card' + (isActive ? ' active' : '');
-    card.innerHTML = `
-      <div class="student-header">
-        <div class="student-avatar">${st.avatar}</div>
-        <div>
-          <div class="student-name">${escapeHtml(st.name)} ${isActive ? '✅' : ''}</div>
-          <div class="student-meta">Age ${st.age} • ${count} classes • ${count ? avgAcc + '% avg' : 'New'} • ⭐ ${totalStars}</div>
-        </div>
-      </div>
-      ${st.note ? `<div style="font-size:12px;color:#334155;background:#e2e8f0;padding:5px 8px;border-radius:8px;">📝 ${escapeHtml(st.note)}</div>` : ''}
-      <div class="student-actions">
-        <button class="btn btn-green btn-sm" onclick="selectStudent('${st.id}')">${isActive ? 'Active' : 'Select'}</button>
-        <button class="btn btn-blue btn-sm" onclick="openProgressModal('${st.id}')">📊 Progress</button>
-        <button class="btn btn-red btn-sm" onclick="deleteStudent('${st.id}')">🗑️</button>
-      </div>
-    `;
-    container.appendChild(card);
-  });
-}
+function renderProfileScreen() {
+  document.getElementById('inpMyName').value = myProfile.name;
+  document.getElementById('inpMyAge').value = String(myProfile.age);
+  document.getElementById('inpMyAvatar').value = myProfile.avatar;
 
-function openProgressModal(id) {
-  const st = profilesData.students.find(s => s.id === id);
-  if (!st) return;
-  viewingStudentId = id;
-  document.getElementById('progTitle').textContent = `${st.avatar} ${st.name}'s Class Progress (Age ${st.age})`;
-  document.getElementById('progTeacherNote').value = st.note || '';
+  const count = myProfile.sessions.length;
+  const avgAcc = count ? Math.round(myProfile.sessions.reduce((a, x) => a + x.accuracy, 0) / count) : 0;
+  const totalStars = myProfile.sessions.reduce((a, x) => a + x.stars, 0);
+  const completedCount = new Set(myProfile.sessions.filter(s => s.stars >= 1).map(s => s.exerciseId)).size;
 
-  const count = st.sessions.length;
-  const avgAcc = count ? Math.round(st.sessions.reduce((a, x) => a + x.accuracy, 0) / count) : 0;
-  const totalStars = st.sessions.reduce((a, x) => a + x.stars, 0);
-  const totalHits = st.sessions.reduce((a, x) => a + x.hits, 0);
-  document.getElementById('progSummary').innerHTML = `
-    <div class="stat-box"><div class="stat-val">${count}</div><div class="stat-lbl">Sessions</div></div>
-    <div class="stat-box"><div class="stat-val">${avgAcc}%</div><div class="stat-lbl">Avg Accuracy</div></div>
+  document.getElementById('myStatsGrid').innerHTML = `
+    <div class="stat-box"><div class="stat-val">${completedCount}/${ALL_EXERCISES.length}</div><div class="stat-lbl">Journey Progress</div></div>
     <div class="stat-box"><div class="stat-val">⭐ ${totalStars}</div><div class="stat-lbl">Total Stars</div></div>
-    <div class="stat-box"><div class="stat-val">${totalHits}</div><div class="stat-lbl">Correct Plays</div></div>
+    <div class="stat-box"><div class="stat-val">${avgAcc}%</div><div class="stat-lbl">Avg Accuracy</div></div>
+    <div class="stat-box"><div class="stat-val">${count}</div><div class="stat-lbl">Practice Runs</div></div>
   `;
 
-  const tbody = document.getElementById('progTableBody');
+  const tbody = document.getElementById('myHistoryBody');
   if (count === 0) {
-    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:#64748b;padding:16px;">No completed sessions yet.</td></tr>';
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#64748b;padding:16px;">Play your first exercise to earn stars and trophies! 🌟</td></tr>';
   } else {
-    tbody.innerHTML = [...st.sessions].reverse().map(s => `
+    tbody.innerHTML = [...myProfile.sessions].reverse().map(s => `
       <tr>
         <td>${escapeHtml(s.dateStr)}</td>
         <td>${s.clef === 'bass' ? '𝄢 Bass' : '𝄞 Treble'}</td>
-        <td>${escapeHtml(s.exerciseTitle || s.levelName || '—')}</td>
-        <td>${escapeHtml(s.optionsSummary || '—')}</td>
+        <td>${escapeHtml(s.exerciseTitle || '—')}</td>
         <td>${'⭐'.repeat(s.stars) || '🎈'} (${escapeHtml(s.grade)})</td>
         <td><b>${s.accuracy}%</b></td>
-        <td>${s.hits} / ${s.missed} / ${s.wrong}</td>
         <td>${s.score}</td>
       </tr>
     `).join('');
   }
-  document.getElementById('progressModal').classList.remove('hidden');
 }
 
-function closeProgressModal() {
-  document.getElementById('progressModal').classList.add('hidden');
-  viewingStudentId = null;
-}
-
-function saveTeacherNote() {
-  const st = profilesData.students.find(s => s.id === viewingStudentId);
-  if (!st) return;
-  st.note = document.getElementById('progTeacherNote').value.trim();
-  saveProfiles();
-  renderStudentList();
-}
-
-function clearStudentHistory() {
-  const st = profilesData.students.find(s => s.id === viewingStudentId);
-  if (!st || !confirm(`Clear all session history for ${st.name}?`)) return;
-  st.sessions = [];
-  saveProfiles();
-  openProgressModal(st.id);
-  renderStudentList();
-}
-
-function downloadCSV(filename, rows) {
-  const csv = rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url; a.download = filename; a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
-
-function exportStudentCSV() {
-  const st = profilesData.students.find(s => s.id === viewingStudentId);
-  if (!st) return;
-  const rows = [['Student','Age','Date','Clef','Exercise','Options','Speed','Grade','Stars','Accuracy%','Hits','Missed','Wrong','BestStreak','Score']];
-  st.sessions.forEach(s => rows.push([st.name, st.age, s.dateStr, s.clef, s.exerciseTitle || s.levelName, s.optionsSummary || '', s.speedName, s.grade, s.stars, s.accuracy, s.hits, s.missed, s.wrong, s.maxCombo, s.score]));
-  downloadCSV(`${st.name.toLowerCase().replace(/[^a-z0-9]+/g,'-')}-progress.csv`, rows);
-}
-
-function exportAllCSV() {
-  const rows = [['Student','Age','Note','Date','Clef','Exercise','Options','Speed','Grade','Stars','Accuracy%','Hits','Missed','Wrong','BestStreak','Score']];
-  profilesData.students.forEach(st => {
-    if (st.sessions.length === 0) rows.push([st.name, st.age, st.note || '', '—','—','—','—','—','—',0,0,0,0,0,0,0]);
-    else st.sessions.forEach(s => rows.push([st.name, st.age, st.note || '', s.dateStr, s.clef, s.exerciseTitle || s.levelName, s.optionsSummary || '', s.speedName, s.grade, s.stars, s.accuracy, s.hits, s.missed, s.wrong, s.maxCombo, s.score]));
-  });
-  downloadCSV('musical-bubbles-class-report.csv', rows);
-}
+function renderStudentList() { renderProfileScreen(); }
+function closeProgressModal() {}
 
 function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1171,7 +1068,7 @@ function go(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById(id).classList.remove('hidden');
   if (id === 'scrLevel') renderCurriculumScreen();
-  if (id === 'scrStudents') renderStudentList();
+  if (id === 'scrProfile') renderProfileScreen();
   renderTeacherBars();
   syncSelections();
   ensureAudio();

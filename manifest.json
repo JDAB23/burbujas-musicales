@@ -1,7 +1,7 @@
 {
-  "name": "Musical Bubbles",
-  "short_name": "Bubbles 🎹",
-  "description": "Interactive piano bubble game for kids ages 2 to 10 with touch and real USB/Bluetooth MIDI keyboard support.",
+  "name": "Musical Bubbles — My Piano Journey",
+  "short_name": "Musical Bubbles",
+  "description": "Personal interactive sight-reading and piano game for kids ages 2–10 with real staff, pentachords, scales, 7th arpeggios, harmonic intervals, and MIDI piano support.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
