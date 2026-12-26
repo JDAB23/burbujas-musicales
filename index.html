@@ -14,7 +14,7 @@
   html,body { width:100%; height:100%; overflow:hidden; font-family:'Comic Sans MS','Chalkboard SE','Segoe UI',system-ui,sans-serif; touch-action:manipulation; }
   #game { position:relative; width:100vw; height:100dvh; overflow:hidden; transition:background 0.8s ease; touch-action:none; }
 
-  /* ===== 8 WORLDS ===== */
+  /* ===== 16 WORLDS ===== */
   .world-garden  { background:linear-gradient(180deg,#7ec8f8 0%,#b8f0c0 62%,#6bd14c 100%); }
   .world-ocean   { background:linear-gradient(180deg,#4fc3f7 0%,#0288d1 58%,#014377 100%); }
   .world-space   { background:linear-gradient(180deg,#080028 0%,#2b147c 58%,#120040 100%); }
@@ -23,6 +23,14 @@
   .world-castle  { background:linear-gradient(180deg,#2d1b69 0%,#5e35b1 52%,#ec407a 100%); }
   .world-volcano { background:linear-gradient(180deg,#2b0f18 0%,#b71c1c 56%,#ff6f00 100%); }
   .world-arctic  { background:linear-gradient(180deg,#0f2027 0%,#2c7da0 52%,#a9def9 100%); }
+  .world-pirate  { background:linear-gradient(180deg,#ff9e5e 0%,#00a8b5 54%,#0b3954 100%); }
+  .world-rainbow { background:linear-gradient(180deg,#ff7eb3 0%,#ffd166 36%,#70e0a8 70%,#6cc4ff 100%); }
+  .world-desert  { background:linear-gradient(180deg,#f77f00 0%,#fcbf49 52%,#d68c45 100%); }
+  .world-robot   { background:linear-gradient(180deg,#0f172a 0%,#312e81 52%,#06b6d4 100%); }
+  .world-fairy   { background:linear-gradient(180deg,#1a4731 0%,#4a2c6b 55%,#d946ef 100%); }
+  .world-circus  { background:linear-gradient(180deg,#d90429 0%,#ffba08 55%,#2b2d42 100%); }
+  .world-farm    { background:linear-gradient(180deg,#87ceeb 0%,#ffe599 48%,#6aa84f 100%); }
+  .world-beach   { background:linear-gradient(180deg,#ff758f 0%,#ffbe76 46%,#00cec9 100%); }
 
   .deco { position:absolute; font-size:42px; opacity:.48; pointer-events:none; animation:floaty 6s ease-in-out infinite; z-index:1; }
   @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
@@ -47,10 +55,13 @@
   .btn-pink{background:#ff5c8a} .btn-green{background:#43c465} .btn-blue{background:#3d9df3}
   .btn-orange{background:#ff9838} .btn-purple{background:#9b59d0} .btn-gray{background:#707a8c}
   .btn-teal{background:#16a085} .btn-red{background:#e53935} .btn-indigo{background:#5c6bc0} .btn-cyan{background:#00acc1}
+  .btn-amber{background:#d97706} .btn-rose{background:#e11d48} .btn-emerald{background:#059669} .btn-violet{background:#7c3aed}
 
   .row { display:flex; gap:10px; flex-wrap:wrap; justify-content:center; max-width:980px; }
-  .grid-worlds { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:11px; width:min(92vw, 780px); }
-  .grid-worlds .btn { min-width:0; width:100%; padding:12px 10px; }
+  .grid-worlds { display:grid; grid-template-columns:repeat(auto-fit, minmax(145px, 1fr)); gap:10px; width:min(94vw, 860px); max-height:66dvh; overflow-y:auto; padding:6px; }
+  .grid-worlds .btn { min-width:0; width:100%; padding:11px 10px; font-size:min(4vw,18px); }
+  .grid-speeds { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:11px; width:min(92vw, 760px); }
+  .grid-speeds .btn { min-width:0; width:100%; padding:13px 10px; }
 
   .card { background:rgba(255,255,255,.94); border-radius:20px; padding:9px 15px; font-size:min(3.6vw,16px); color:#22303c; font-weight:800;
           box-shadow:0 4px 12px rgba(0,0,0,.15); text-align:center; display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:center; }
@@ -81,6 +92,15 @@
   .ex-card.treble { border-left:7px solid #3d9df3; }
   .ex-card.bass   { border-left:7px solid #9b59d0; }
   .ex-card.current { border-color:#ffd700; background:#fffbeb; }
+  .ex-card.locked { background:#eef2f7; border-color:#cbd5e1; border-left-color:#94a3b8; opacity:0.72; cursor:not-allowed; }
+  .ex-card.locked:hover { transform:none; box-shadow:none; }
+  .ex-card.locked .ex-title, .ex-card.locked .ex-sub { color:#64748b; }
+  .ex-card.next-up { border-color:#43c465; box-shadow:0 0 0 3px rgba(67,196,101,.28); }
+  .unlock-banner { background:#dcfce7; border:2px solid #22c55e; color:#14532d; border-radius:14px; padding:8px 12px; font-weight:900; text-align:center; font-size:15px; }
+  #lockToast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:#1e293b; color:#fff; padding:11px 18px;
+               border-radius:16px; font-weight:800; font-size:15px; z-index:60; box-shadow:0 8px 22px rgba(0,0,0,.35);
+               opacity:0; pointer-events:none; transition:opacity .2s; text-align:center; max-width:90vw; }
+  #lockToast.show { opacity:1; }
   .ex-top { display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:12px; font-weight:800; color:#64748b; }
   .ex-clef-badge { padding:2px 7px; border-radius:8px; color:#fff; font-size:11px; }
   .ex-clef-badge.treble { background:#3d9df3; }
@@ -226,8 +246,8 @@
     <button class="btn btn-green btn-lg" onclick="go('scrLevel')">▶️ Curriculum &amp; Play!</button>
 
     <div class="row">
-      <button class="btn btn-purple" onclick="go('scrWorld')">🌍 Worlds (8)</button>
-      <button class="btn btn-blue" onclick="go('scrSpeed')">⚡ Speed</button>
+      <button class="btn btn-purple" onclick="go('scrWorld')">🌍 Worlds (16)</button>
+      <button class="btn btn-blue" onclick="go('scrSpeed')">⚡ Speed (6)</button>
     </div>
 
     <!-- Quick Teacher Controls on Home -->
@@ -279,9 +299,9 @@
     </div>
   </div>
 
-  <!-- ===== WORLD SELECT (8 WORLDS) ===== -->
-  <div id="scrWorld" class="screen hidden">
-    <h2>Pick Your World 🗺️</h2>
+  <!-- ===== WORLD SELECT (16 WORLDS) ===== -->
+  <div id="scrWorld" class="screen top-aligned hidden">
+    <h2>Pick Your World (16) 🗺️</h2>
     <div class="grid-worlds">
       <button class="btn btn-green wld" data-w="garden">🌻 Garden</button>
       <button class="btn btn-blue wld" data-w="ocean">🌊 Ocean</button>
@@ -291,18 +311,28 @@
       <button class="btn btn-purple wld" data-w="castle">🏰 Magic Castle</button>
       <button class="btn btn-red wld" data-w="volcano">🌋 Volcano</button>
       <button class="btn btn-cyan wld" data-w="arctic">❄️ Arctic</button>
+      <button class="btn btn-amber wld" data-w="pirate">🏴‍☠️ Pirate Cove</button>
+      <button class="btn btn-rose wld" data-w="rainbow">🌈 Rainbow Sky</button>
+      <button class="btn btn-orange wld" data-w="desert">🏜️ Desert Oasis</button>
+      <button class="btn btn-indigo wld" data-w="robot">🤖 Robot City</button>
+      <button class="btn btn-violet wld" data-w="fairy">🧚 Fairy Forest</button>
+      <button class="btn btn-red wld" data-w="circus">🎪 Circus Fun</button>
+      <button class="btn btn-emerald wld" data-w="farm">🚜 Happy Farm</button>
+      <button class="btn btn-cyan wld" data-w="beach">🏖️ Beach Party</button>
     </div>
     <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
   </div>
 
-  <!-- ===== SPEED SELECT ===== -->
+  <!-- ===== SPEED SELECT (6 SPEEDS) ===== -->
   <div id="scrSpeed" class="screen hidden">
-    <h2>How Fast? 🐢🐰🚀⚡</h2>
-    <div class="row">
+    <h2>Choose Speed (6 Levels) 🐢🐰🚀⚡☄️🌟</h2>
+    <div class="grid-speeds">
       <button class="btn btn-green spd" data-s="0">🐢 Slow<small>Gentle</small></button>
       <button class="btn btn-orange spd" data-s="1">🐰 Normal<small>Steady</small></button>
       <button class="btn btn-pink spd" data-s="2">🚀 Fast<small>Challenge</small></button>
       <button class="btn btn-purple spd" data-s="3">⚡ Turbo<small>Pro Speed</small></button>
+      <button class="btn btn-red spd" data-s="4">☄️ Supersonic<small>Lightning!</small></button>
+      <button class="btn btn-indigo spd" data-s="5">🌟 Hyperdrive<small>Virtuoso!</small></button>
     </div>
     <button class="btn btn-gray" onclick="go('scrHome')">⬅️ Back</button>
   </div>
@@ -312,6 +342,7 @@
     <h1 id="endStars">⭐⭐⭐</h1>
     <div class="report-card">
       <div class="grade-badge" id="endGradeTitle">Outstanding! (A)</div>
+      <div id="endUnlockBanner" class="unlock-banner hidden"></div>
       <div id="endSummary" style="text-align:center;font-weight:700;color:#475569;font-size:14px;"></div>
       <div class="stats-grid" id="endStatsGrid"></div>
     </div>
@@ -385,6 +416,7 @@
   </div>
 
   <div id="combo"></div>
+  <div id="lockToast"></div>
   <div id="target" class="hidden"><div id="targetLabel">⭐ Bonus Zone</div></div>
   <div id="pianoWrap" class="hidden"><div id="pianoBar"></div></div>
 </div>
@@ -399,7 +431,8 @@ let teacherSettings = {
   showLetters: true,        // Teacher option: hide/show letters inside bubbles
   showFingers: false,       // Teacher option: show/hide finger numbers 1-5
   accidentalMode: 'inline', // 'inline' (♯/♭ beside bubble) | 'keysig' (Key Signature at clef)
-  minorScaleMode: 'natural' // 'natural' (sheet default; A minor always harmonic) | 'harmonic'
+  minorScaleMode: 'natural',// 'natural' (sheet default; A minor always harmonic) | 'harmonic'
+  unlockAll: false          // Teacher override: OFF = strict per-student progression locks
 };
 
 function loadTeacherSettings() {
@@ -426,7 +459,9 @@ function toggleTeacherSetting(key) {
   else if (key === 'showFingers') teacherSettings.showFingers = !teacherSettings.showFingers;
   else if (key === 'accidentalMode') teacherSettings.accidentalMode = teacherSettings.accidentalMode === 'inline' ? 'keysig' : 'inline';
   else if (key === 'minorScaleMode') teacherSettings.minorScaleMode = teacherSettings.minorScaleMode === 'natural' ? 'harmonic' : 'natural';
+  else if (key === 'unlockAll') teacherSettings.unlockAll = !teacherSettings.unlockAll;
   saveTeacherSettings();
+  if (key === 'unlockAll') renderCurriculumScreen();
 }
 
 function renderTeacherBars() {
@@ -444,6 +479,9 @@ function renderTeacherBars() {
     <button class="toggle-pill alt" onclick="toggleTeacherSetting('minorScaleMode')">
       🎹 Minor Scales: ${teacherSettings.minorScaleMode === 'harmonic' ? 'All Harmonic' : 'Natural (A Harm.)'}
     </button>
+    <button class="toggle-pill ${teacherSettings.unlockAll ? 'on' : ''}" onclick="toggleTeacherSetting('unlockAll')">
+      ${teacherSettings.unlockAll ? '🔓 Locks: OFF (All Open)' : '🔒 Locks: ON (Progressive)'}
+    </button>
   `;
   document.getElementById('homeTeacherBar').innerHTML = html;
   document.getElementById('levelTeacherBar').innerHTML = html;
@@ -454,19 +492,83 @@ function updateHudToggles() {
   document.getElementById('hudFingersBtn').textContent = teacherSettings.showFingers ? '🖐️ ON' : '🖐️ OFF';
 }
 
-/* ==================== STUDENT PROFILES ==================== */
-let profilesData = { activeId: null, students: [] };
+/* ==================== STUDENT PROFILES & PER-STUDENT UNLOCKS ==================== */
+let profilesData = { activeId: null, students: [], guestUnlockedIds: [ALL_EXERCISES[0].id] };
 let viewingStudentId = null;
+let lockToastTimer = null;
 
 function loadProfiles() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('musical_bubbles_students_v1');
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && Array.isArray(parsed.students)) profilesData = parsed;
+      if (parsed && Array.isArray(parsed.students)) {
+        profilesData = parsed;
+        if (!Array.isArray(profilesData.guestUnlockedIds)) profilesData.guestUnlockedIds = [ALL_EXERCISES[0].id];
+      }
     }
   } catch (_) {}
   updateActiveStudentUI();
+}
+
+function ensureUnlockedArray(student) {
+  if (student) {
+    if (!Array.isArray(student.unlockedIds)) student.unlockedIds = [ALL_EXERCISES[0].id];
+    if (!student.unlockedIds.includes(ALL_EXERCISES[0].id)) student.unlockedIds.unshift(ALL_EXERCISES[0].id);
+    // Backfill unlocks from any previously passed sessions
+    if (Array.isArray(student.sessions)) {
+      student.sessions.forEach(s => {
+        if (s.exerciseId && (s.passed || s.stars >= 2)) {
+          const idx = ALL_EXERCISES.findIndex(e => e.id === s.exerciseId);
+          if (idx >= 0 && idx + 1 < ALL_EXERCISES.length) {
+            const nextId = ALL_EXERCISES[idx + 1].id;
+            if (!student.unlockedIds.includes(nextId)) student.unlockedIds.push(nextId);
+          }
+        }
+      });
+    }
+    return student.unlockedIds;
+  }
+  if (!Array.isArray(profilesData.guestUnlockedIds)) profilesData.guestUnlockedIds = [ALL_EXERCISES[0].id];
+  if (!profilesData.guestUnlockedIds.includes(ALL_EXERCISES[0].id)) profilesData.guestUnlockedIds.unshift(ALL_EXERCISES[0].id);
+  return profilesData.guestUnlockedIds;
+}
+
+function isExerciseUnlocked(exId) {
+  if (teacherSettings.unlockAll) return true;
+  const arr = ensureUnlockedArray(getActiveStudent());
+  return arr.includes(exId);
+}
+
+function unlockNextExerciseAfter(exId) {
+  const idx = ALL_EXERCISES.findIndex(e => e.id === exId);
+  if (idx < 0 || idx + 1 >= ALL_EXERCISES.length) return null;
+  const nextEx = ALL_EXERCISES[idx + 1];
+  const arr = ensureUnlockedArray(getActiveStudent());
+  if (!arr.includes(nextEx.id)) {
+    arr.push(nextEx.id);
+    saveProfiles();
+    return nextEx;
+  }
+  return null;
+}
+
+function getFrontierExerciseId() {
+  const arr = ensureUnlockedArray(getActiveStudent());
+  let highestIdx = 0;
+  arr.forEach(id => {
+    const i = ALL_EXERCISES.findIndex(e => e.id === id);
+    if (i > highestIdx) highestIdx = i;
+  });
+  return ALL_EXERCISES[highestIdx].id;
+}
+
+function showLockToast(msg) {
+  const el = document.getElementById('lockToast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(lockToastTimer);
+  lockToastTimer = setTimeout(() => el.classList.remove('show'), 2600);
 }
 
 function saveProfiles() {
@@ -490,10 +592,13 @@ function createStudent() {
     age: +ageEl.value,
     avatar: avatarEl.value,
     note: '',
+    unlockedIds: [ALL_EXERCISES[0].id],
     sessions: []
   };
   profilesData.students.push(student);
   profilesData.activeId = student.id;
+  state.exerciseId = ALL_EXERCISES[0].id;
+  state.selectedStage = 1;
   nameEl.value = '';
   saveProfiles();
   renderStudentList();
@@ -501,6 +606,10 @@ function createStudent() {
 
 function selectStudent(id) {
   profilesData.activeId = id;
+  if (!isExerciseUnlocked(state.exerciseId)) {
+    state.exerciseId = getFrontierExerciseId();
+    state.selectedStage = currentExercise().stage;
+  }
   saveProfiles();
   renderStudentList();
 }
@@ -544,6 +653,7 @@ function renderStudentList() {
     const count = st.sessions.length;
     const avgAcc = count ? Math.round(st.sessions.reduce((a, x) => a + x.accuracy, 0) / count) : 0;
     const totalStars = st.sessions.reduce((a, x) => a + x.stars, 0);
+    const unlockedCount = ensureUnlockedArray(st).length;
     const card = document.createElement('div');
     card.className = 'student-card' + (isActive ? ' active' : '');
     card.innerHTML = `
@@ -551,7 +661,7 @@ function renderStudentList() {
         <div class="student-avatar">${st.avatar}</div>
         <div>
           <div class="student-name">${escapeHtml(st.name)} ${isActive ? '✅' : ''}</div>
-          <div class="student-meta">Age ${st.age} • ${count} classes • ${count ? avgAcc + '% avg' : 'New'} • ⭐ ${totalStars}</div>
+          <div class="student-meta">Age ${st.age} • 🔓 ${unlockedCount}/${ALL_EXERCISES.length} • ${count} classes • ⭐ ${totalStars}</div>
         </div>
       </div>
       ${st.note ? `<div style="font-size:12px;color:#334155;background:#e2e8f0;padding:5px 8px;border-radius:8px;">📝 ${escapeHtml(st.note)}</div>` : ''}
@@ -655,9 +765,10 @@ function escapeHtml(str) {
   return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
 
-/* ==================== GAME STATE ==================== */
-const SPEEDS = [78, 128, 195, 270];
-const SPEED_NAMES = ['Slow','Normal','Fast','Turbo'];
+/* ==================== GAME STATE (6 SPEEDS + 16 WORLDS) ==================== */
+const SPEEDS = [78, 128, 195, 270, 355, 450];
+const SPEED_NAMES = ['Slow','Normal','Fast','Turbo','Supersonic','Hyperdrive'];
+const SPEED_SPAWN_MULT = [1.18, 1.0, 0.84, 0.70, 0.58, 0.48];
 const CHORD_WINDOW_MS = 420; // Forgiving simultaneous window for young pianists
 
 const DECO = {
@@ -668,7 +779,15 @@ const DECO = {
   dino:    ['🦕','🦖','🌴','🌋','🥚','🌿','🦎','☀️'],
   castle:  ['🏰','🐉','🦄','🪄','👑','✨','🧙','🌙'],
   volcano: ['🌋','🔥','🪨','🦖','☄️','⚡','🐉','🌅'],
-  arctic:  ['❄️','🐧','🐻‍❄️','⛄','🧊','🌌','✨','🦊']
+  arctic:  ['❄️','🐧','🐻‍❄️','⛄','🧊','🌌','✨','🦊'],
+  pirate:  ['🏴‍☠️','🦜','⚓','💰','🏝️','🗺️','⛵','🧭'],
+  rainbow: ['🌈','☁️','🦄','🎈','✨','🌤️','🦋','⭐'],
+  desert:  ['🐪','🌵','🏜️','☀️','🌴','🦂','🏺','⭐'],
+  robot:   ['🤖','⚡','🛸','🎮','🔋','🚀','✨','🛰️'],
+  fairy:   ['🧚','🍄','🦋','🌸','✨','🦉','🌿','💫'],
+  circus:  ['🎪','🎈','🎠','🎡','🍿','🎉','⭐','🎭'],
+  farm:    ['🚜','🐄','🐷','🐔','🐑','🌻','🍎','🌾'],
+  beach:   ['🏖️','🌴','🐚','🦀','🏄','🍍','☀️','🦩']
 };
 
 const state = {
@@ -715,18 +834,23 @@ function renderCurriculumScreen() {
   document.getElementById('stageDesc').textContent = stageObj.desc;
 
   const grid = document.getElementById('exerciseGrid');
+  const frontierId = getFrontierExerciseId();
   grid.innerHTML = stageObj.exercises.map(ex => {
     const clef = CLEF_INFO[ex.clef];
+    const unlocked = isExerciseUnlocked(ex.id);
     const stars = getBestStarsForExercise(ex.id);
-    const isCurrent = ex.id === state.exerciseId;
+    const isCurrent = ex.id === state.exerciseId && unlocked;
+    const isNextUp = unlocked && stars === 0 && ex.id === frontierId;
+    const statusIcon = !unlocked ? '🔒' : (stars > 0 ? '⭐'.repeat(stars) : (isNextUp ? '🔓 Next' : '🔓'));
     return `
-      <button class="ex-card ${ex.clef} ${isCurrent ? 'current' : ''}" data-ex="${ex.id}" onclick="selectAndPlayExercise('${ex.id}')">
+      <button class="ex-card ${ex.clef} ${isCurrent ? 'current' : ''} ${!unlocked ? 'locked' : ''} ${isNextUp ? 'next-up' : ''}"
+              data-ex="${ex.id}" data-locked="${!unlocked}" onclick="selectAndPlayExercise('${ex.id}')">
         <div class="ex-top">
           <span>#${ex.stage}.${ex.num}</span>
           <span class="ex-clef-badge ${ex.clef}">${clef.shortName}</span>
-          <span>${stars > 0 ? '⭐'.repeat(stars) : '○'}</span>
+          <span>${statusIcon}</span>
         </div>
-        <div class="ex-title">${escapeHtml(ex.title)}</div>
+        <div class="ex-title">${!unlocked ? '🔒 ' : ''}${escapeHtml(ex.title)}</div>
         <div class="ex-sub">${escapeHtml(ex.subtitle)}</div>
       </button>
     `;
@@ -739,6 +863,15 @@ function selectStage(stageId) {
 }
 
 function selectAndPlayExercise(exId) {
+  if (!isExerciseUnlocked(exId)) {
+    const idx = ALL_EXERCISES.findIndex(e => e.id === exId);
+    const prev = idx > 0 ? ALL_EXERCISES[idx - 1] : null;
+    playNote(48, 0.18);
+    showLockToast(prev
+      ? `🔒 Locked! Complete #${prev.stage}.${prev.num} ${prev.title} (≥60% accuracy) to unlock!`
+      : '🔒 Locked! Complete the previous exercise to unlock!');
+    return;
+  }
   state.exerciseId = exId;
   const ex = currentExercise();
   state.selectedStage = ex.stage;
@@ -749,7 +882,12 @@ function selectAndPlayExercise(exId) {
 
 function playNextExercise() {
   const idx = ALL_EXERCISES.findIndex(e => e.id === state.exerciseId);
-  const next = ALL_EXERCISES[(idx + 1) % ALL_EXERCISES.length];
+  if (idx < 0 || idx + 1 >= ALL_EXERCISES.length) return;
+  const next = ALL_EXERCISES[idx + 1];
+  if (!isExerciseUnlocked(next.id)) {
+    showLockToast('🔒 Complete this exercise with ≥60% accuracy to unlock the next one!');
+    return;
+  }
   state.exerciseId = next.id;
   state.selectedStage = next.stage;
   startGame();
@@ -1281,10 +1419,11 @@ function startGame() {
   updateHUD();
   updateMidiUI();
 
+  const effectiveSpawnMs = Math.max(680, Math.round(ex.spawnMs * (SPEED_SPAWN_MULT[state.speed] || 1)));
   clearInterval(spawnTimer);
-  spawnTimer = setInterval(() => spawnItem(), ex.spawnMs);
+  spawnTimer = setInterval(() => spawnItem(), effectiveSpawnMs);
   spawnItem();
-  setTimeout(() => { if (state.playing) spawnItem(); }, Math.round(ex.spawnMs * 0.55));
+  setTimeout(() => { if (state.playing) spawnItem(); }, Math.round(effectiveSpawnMs * 0.55));
 
   lastT = performance.now();
   cancelAnimationFrame(rafId);
@@ -1326,10 +1465,27 @@ function endGame(completed = false) {
   stopGameLoop();
 
   const perf = calculatePerformanceGrade(state.hits, state.missed, state.wrong, ex.goal);
+  const passed = (completed && perf.accuracy >= 60) || perf.stars >= 2;
+  const newlyUnlocked = passed ? unlockNextExerciseAfter(ex.id) : null;
+
   if (completed && perf.stars >= 2) playFanfare();
 
   document.getElementById('endStars').textContent = perf.stars > 0 ? '⭐'.repeat(perf.stars) : '🎈';
   document.getElementById('endGradeTitle').textContent = perf.title;
+
+  const unlockBanner = document.getElementById('endUnlockBanner');
+  if (newlyUnlocked) {
+    unlockBanner.textContent = `🔓 Unlocked Next Exercise: #${newlyUnlocked.stage}.${newlyUnlocked.num} ${newlyUnlocked.title}! 🎉`;
+    unlockBanner.classList.remove('hidden');
+  } else {
+    unlockBanner.classList.add('hidden');
+  }
+
+  // Only show Next Exercise button if the next exercise exists & is unlocked
+  const curIdx = ALL_EXERCISES.findIndex(e => e.id === ex.id);
+  const nextExObj = (curIdx >= 0 && curIdx + 1 < ALL_EXERCISES.length) ? ALL_EXERCISES[curIdx + 1] : null;
+  document.getElementById('btnNextEx').classList.toggle('hidden', !nextExObj || !isExerciseUnlocked(nextExObj.id));
+
   const st = getActiveStudent();
   const optSummary = `${teacherSettings.showLetters ? 'Letters' : 'No-Letters'} • ${teacherSettings.accidentalMode === 'keysig' ? 'KeySig' : 'Inline'}${teacherSettings.showFingers ? ' • Fingers' : ''}`;
   document.getElementById('endSummary').textContent =
@@ -1357,6 +1513,7 @@ function endGame(completed = false) {
       clef: ex.clef,
       optionsSummary: optSummary,
       speedName: SPEED_NAMES[state.speed],
+      passed,
       stars: perf.stars,
       grade: perf.grade,
       accuracy: perf.accuracy,
